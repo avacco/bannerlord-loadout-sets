@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Loadout Sets"/>
+  <Id value="LoadoutSets"/>
+  <Version value="v1.6.1"/>
+  <ModuleCategory value="Singleplayer"/>
+  <ModuleType value="Community"/>
+  <SingleplayerModule value="true"/>
+  <MultiplayerModule value="false"/>
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7"/>
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7"/>
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7"/>
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="LoadoutSets"/>
+      <DLLName value="LoadoutSets.dll"/>
+      <SubModuleClassType value="LoadoutSets.SubModule"/>
+      <Tags>
+        <Tag key="DedicatedServerType" value="none"/>
+        <Tag key="IsNoRenderModeElement" value="false"/>
+      </Tags>
+    </SubModule>
+  </SubModules>
+  <Xmls/>
+</Module>

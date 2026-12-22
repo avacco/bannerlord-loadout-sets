@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GameFolder Condition="'$(GameFolder)' == ''">$(MSBuildProjectDirectory)\..\..</GameFolder>
+    <GameBin>$(GameFolder)\bin\Win64_Shipping_Client</GameBin>
+    <NativeBin>$(GameFolder)\Modules\Native\bin\Win64_Shipping_Client</NativeBin>
+    <SandBoxBin>$(GameFolder)\Modules\SandBox\bin\Win64_Shipping_Client</SandBoxBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(GameBin)\TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.CampaignSystem.ViewModelCollection.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Core.ViewModelCollection.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Engine.GauntletUI.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.GauntletUI.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.GauntletUI.Data.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.InputSystem.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.MountAndBlade.ViewModelCollection.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.ScreenSystem.dll" Private="false" />
+    <Reference Include="$(NativeBin)\TaleWorlds.MountAndBlade.View.dll" Private="false" />
+    <Reference Include="$(SandBoxBin)\SandBox.GauntletUI.dll" Private="false" />
+    <Reference Include="$(SandBoxBin)\SandBox.View.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="BuildModule" AfterTargets="Build">
+    <ItemGroup>
+      <ModuleFiles Include="Module\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModuleFiles)" DestinationFolder="$(TargetDir)LoadoutSets\%(RecursiveDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(TargetDir)LoadoutSets\bin\Win64_Shipping_Client" />
+  </Target>
+</Project>

@@ -1,0 +1,147 @@
+<Brushes>
+  <!--
+    Everything here is drawn with the game's own sprites. The "Inventory\" ones are loaded only in
+    the inventory screen, so the wheel must not use them.
+  -->
+
+  <!--Inventory: the stone slabs of the list headers-->
+  <Brush Name="LoadoutSets.Slab">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="Inventory\header_button_left_3" />
+      <BrushLayer Name="Frame" Sprite="frame_small_9" AlphaFactor="0" ExtendLeft="2" ExtendRight="2" ExtendTop="1" />
+    </Layers>
+    <Styles>
+      <Style Name="Default" />
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" Sprite="Inventory\header_button_left_3_hover" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" Sprite="Inventory\header_button_left_3_pressed" />
+      </Style>
+      <Style Name="Selected">
+        <BrushLayer Name="Default" Sprite="Inventory\header_button_left_3_selected" />
+        <BrushLayer Name="Frame" AlphaFactor="1" />
+      </Style>
+    </Styles>
+    <SoundProperties>
+      <EventSounds>
+        <EventSound EventName="Click" Audio="tab" />
+      </EventSounds>
+    </SoundProperties>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Slab.Wide">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="Inventory\header_button_right_1" />
+    </Layers>
+    <Styles>
+      <Style Name="Default" />
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" Sprite="Inventory\header_button_right_1_hover" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" Sprite="Inventory\header_button_right_1_pressed" />
+      </Style>
+    </Styles>
+    <SoundProperties>
+      <EventSounds>
+        <EventSound EventName="Click" Audio="tab" />
+      </EventSounds>
+    </SoundProperties>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Slab.Text" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" FontSize="22" />
+      <Style Name="Selected" FontColor="#FFD36BFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" FontSize="22" />
+    </Styles>
+  </Brush>
+
+  <!--Wheel: a stone disc in a metal ring, gold for the set being worn-->
+  <Brush Name="LoadoutSets.Wheel.Item" TransitionDuration="0.1">
+    <Layers>
+      <!--Narrower than the ring, whose sprite has a wide shadow around it.-->
+      <BrushLayer Name="Default" Sprite="BlankWhiteCircle" Color="#46382AFF" ColorFactor="1.6" OverlayMethod="CoverWithTexture" OverlaySprite="stone_texture_continuous" ExtendLeft="-16.5" ExtendRight="-16.5" ExtendTop="-15.5" ExtendBottom="-15.5" />
+      <BrushLayer Name="Glow" Sprite="General\RadialMenu\radial_menu_item_glow" AlphaFactor="0" ExtendLeft="13" ExtendRight="13" ExtendTop="13" ExtendBottom="13" />
+      <BrushLayer Name="Ring" Sprite="SPGeneral\Nameplates\DayFrame@2x" ColorFactor="0.8" ExtendLeft="7.5" ExtendRight="7.5" ExtendTop="8.5" ExtendBottom="8.5" />
+    </Layers>
+    <Styles>
+      <Style Name="Default" />
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" Color="#6E583EFF" />
+        <BrushLayer Name="Glow" Color="#FFF0D2FF" AlphaFactor="0.6" />
+        <BrushLayer Name="Ring" ColorFactor="1.2" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" Color="#2D261EFF" />
+        <BrushLayer Name="Glow" Color="#FFF0D2FF" AlphaFactor="0.3" />
+        <BrushLayer Name="Ring" ColorFactor="0.7" />
+      </Style>
+      <Style Name="Selected">
+        <BrushLayer Name="Default" Color="#78501EFF" />
+        <BrushLayer Name="Glow" Color="#FEC157FF" AlphaFactor="1" />
+        <BrushLayer Name="Ring" Color="#FFC349FF" ColorFactor="1.3" />
+      </Style>
+    </Styles>
+    <SoundProperties>
+      <EventSounds>
+        <EventSound EventName="Click" Audio="tab" />
+      </EventSounds>
+    </SoundProperties>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.Numeral" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" FontSize="38" />
+      <Style Name="Selected" FontColor="#FFD36BFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" FontSize="38" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.Numeral.Empty" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BE77" FontSize="38" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.Tab.Text" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" FontSize="22" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.Target" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#E4C59BFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" FontSize="28" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.Name" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F1E9DAFF" FontSize="20" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.Help" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F1E9DACC" FontSize="19" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Change.Text" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.2" FontSize="26" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.DetailTitle" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Top">
+    <Styles>
+      <Style Name="Default" FontColor="#E4C59BFF" FontSize="26" />
+    </Styles>
+  </Brush>
+
+  <Brush Name="LoadoutSets.Wheel.Detail" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left" TextVerticalAlignment="Top">
+    <Styles>
+      <Style Name="Default" FontColor="#F1E9DAFF" FontSize="20" />
+    </Styles>
+  </Brush>
+</Brushes>

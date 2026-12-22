@@ -1,0 +1,95 @@
+using System.Collections.Generic;
+using System.Linq;
+using TaleWorlds.CampaignSystem;
+using EquipmentType = TaleWorlds.Core.Equipment.EquipmentType;
+
+namespace LoadoutSets;
+
+/// <summary>Who the map wheel acts on: one hero, or the player and companions together, in one outfit.</summary>
+internal sealed class LoadoutTarget
+{
+    private readonly LoadoutRegistry _registry;
+
+    private LoadoutTarget(LoadoutRegistry registry, EquipmentType outfit, IEnumerable<Hero> heroes)
+    {
+        _registry = registry;
+        Outfit = outfit;
+        Heroes = heroes.ToList();
+    }
+
+    public EquipmentType Outfit { get; }
+
+    public IReadOnlyList<Hero> Heroes { get; }
+
+    public bool IsEveryone => Heroes.Count > 1;
+
+    /// <summary>
+    /// The player, then everyone at once, then each companion. Companions whose sets have
+    /// never been used are left out: there is nothing to switch them to.
+    /// </summary>
+    public static List<LoadoutTarget> CreateAll(
+        LoadoutRegistry registry, EquipmentType outfit, Hero player, IEnumerable<Hero> companions)
+    {
+        var targets = new List<LoadoutTarget> { new LoadoutTarget(registry, outfit, new[] { player }) };
+        List<Hero> used = companions.Where(hero => hero != player
+            && registry.Get(hero, outfit).IsInUse && Outfits.GetGear(hero, outfit) != null).ToList();
+        if (used.Count > 0)
+        {
+            targets.Add(new LoadoutTarget(registry, outfit, new[] { player }.Concat(used)));
+            targets.AddRange(used.Select(hero => new LoadoutTarget(registry, outfit, new[] { hero })));
+        }
+
+        return targets;
+    }
+
+    public bool IsWorn(int index) => Heroes.All(hero => _registry.Get(hero, Outfit).ActiveIndex == index);
+
+    /// <summary>Heroes with gear waiting in that set. The rest keep what they wear, so nobody is left undressed.</summary>
+    public List<Hero> GetHeroesToSwitch(int index) => Heroes.Where(hero =>
+    {
+        LoadoutStorage storage = _registry.Get(hero, Outfit);
+        return storage.IsValidIndex(index) && storage.ActiveIndex != index && LoadoutStorage.HasItems(storage.Sets[index])
+            && Outfits.GetGear(hero, Outfit) != null;
+    }).ToList();
+
+    /// <summary>Switches every hero who has that set and returns them.</summary>
+    public List<Hero> SwitchTo(int index)
+    {
+        List<Hero> heroes = GetHeroesToSwitch(index);
+        foreach (Hero hero in heroes)
+        {
+            _registry.Get(hero, Outfit).SwitchTo(index, Outfits.GetGear(hero, Outfit));
+        }
+
+        return heroes;
+    }
+
+    /// <summary>The name of the set, or empty if it has none or the heroes call it differently.</summary>
+    public string GetName(int index)
+    {
+        List<string> names = Heroes.Select(hero => _registry.Get(hero, Outfit).Names[index]).Distinct().ToList();
+        return names.Count == 1 ? names[0] : string.Empty;
+    }
+
+    /// <summary>How to refer to the set when only these heroes are concerned.</summary>
+    public string GetSetName(List<Hero> heroes, int index) => heroes.Count == 1
+        ? LoadoutTexts.GetSetName(_registry.Get(heroes[0], Outfit), index)
+        : LoadoutTexts.GetNumeral(index);
+
+    public string GetTitle(int index) => LoadoutTexts.GetSetTitle(
+        IsEveryone ? LoadoutTexts.GetNumeral(index) : LoadoutTexts.GetSetName(_registry.Get(Heroes[0], Outfit), index), IsWorn(index));
+
+    public string GetContents(int index)
+    {
+        if (!IsEveryone)
+        {
+            return LoadoutTexts.GetSetContents(Heroes[0], _registry.Get(Heroes[0], Outfit), index);
+        }
+
+        return string.Join("\n", GetHeroesToSwitch(index).Select(hero =>
+        {
+            string name = _registry.Get(hero, Outfit).Names[index];
+            return name.Length > 0 ? hero.Name + " (" + name + ")" : hero.Name.ToString();
+        }));
+    }
+}

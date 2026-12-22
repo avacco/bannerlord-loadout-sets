@@ -1,0 +1,36 @@
+<Prefab>
+  <Constants>
+    <!--Same width the inventory uses for its side panels (24 plus the tuple), and 8 more to clear the border.-->
+    <Constant Name="Toggle.Width" BrushLayer="Default" BrushName="Inventory.Tuple.Right" BrushValueType="Width" />
+    <Constant Name="SidePanel.Width" Additive="32" Value="!Toggle.Width" />
+  </Constants>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="130" HorizontalAlignment="Right" VerticalAlignment="Top" MarginRight="!SidePanel.Width" MarginTop="600" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@IsVisible" DoNotAcceptEvents="true">
+          <Children>
+
+            <ListPanel DataSource="{Sets}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotAcceptEvents="true">
+              <ItemTemplate>
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="37" MarginLeft="1" MarginRight="1" Brush="LoadoutSets.Slab" IsSelected="@IsActive" Command.Click="ExecuteSelect" Command.AlternateClick="ExecuteRename" HoveredCursorState="RightClickLink" UpdateChildrenStates="true">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" PositionYOffset="-2" Brush="LoadoutSets.Slab.Text" Text="@Label" DoNotAcceptEvents="true" />
+                    <HintWidget DataSource="{Hint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" DoNotAcceptEvents="true" />
+                  </Children>
+                </ButtonWidget>
+              </ItemTemplate>
+            </ListPanel>
+
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="124" SuggestedHeight="31" HorizontalAlignment="Center" MarginTop="4" Brush="LoadoutSets.Slab.Wide" IsVisible="@CanReturnAll" Command.Click="ExecuteReturnAll" UpdateChildrenStates="true">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" PositionYOffset="-2" Brush="LoadoutSets.Slab.Text" Brush.FontSize="19" Text="@ReturnAllText" DoNotAcceptEvents="true" />
+                <HintWidget DataSource="{ReturnAllHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" DoNotAcceptEvents="true" />
+              </Children>
+            </ButtonWidget>
+
+          </Children>
+        </ListPanel>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

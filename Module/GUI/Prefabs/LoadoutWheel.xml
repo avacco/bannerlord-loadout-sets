@@ -1,0 +1,82 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+
+        <!--Covers the screen: clicking outside the wheel closes it.-->
+        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#00000055" DoNotAcceptEvents="true" />
+        <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.Click="ExecuteClose" />
+
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="480" SuggestedHeight="480" HorizontalAlignment="Center" VerticalAlignment="Center" DoNotAcceptEvents="true">
+          <Children>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="640" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="General\RadialMenu\radial_menu_bg" Color="#000000CC" DoNotAcceptEvents="true" />
+
+            <CircleItemPlacerWidget DataSource="{Items}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DistanceFromCenterModifier="160" DoNotAcceptEvents="true">
+              <ItemTemplate>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="150" SuggestedHeight="115" HorizontalAlignment="Center" VerticalAlignment="Center" DoNotAcceptEvents="true">
+                  <Children>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="117" SuggestedHeight="115" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="LoadoutSets.Wheel.Item" UpdateChildrenStates="true" IsSelected="@IsActive" Command.Click="ExecuteSelect" Command.HoverBegin="ExecuteHoverBegin" Command.HoverEnd="ExecuteHoverEnd">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" PositionYOffset="-4" Brush="LoadoutSets.Wheel.Numeral" Text="@Label" IsVisible="@IsAvailable" DoNotAcceptEvents="true" />
+                        <!--Darkens an empty set, ring included-->
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="96" SuggestedHeight="96" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteCircle" Color="#00000099" IsVisible="@IsUnavailable" DoNotAcceptEvents="true" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" PositionYOffset="-4" Brush="LoadoutSets.Wheel.Numeral.Empty" Text="@Label" IsVisible="@IsUnavailable" DoNotAcceptEvents="true" />
+                      </Children>
+                    </ButtonWidget>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" VerticalAlignment="Bottom" PositionYOffset="16" Brush="LoadoutSets.Wheel.Name" Text="@Name" DoNotAcceptEvents="true" />
+                  </Children>
+                </Widget>
+              </ItemTemplate>
+            </CircleItemPlacerWidget>
+
+            <!--Who the sets belong to, between arrows as in the inventory. The brush called "Left" is the one that points right.-->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="256" SuggestedHeight="60" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="-20" DoNotAcceptEvents="true">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="38" MarginRight="38" Brush="LoadoutSets.Wheel.Target" Text="@TargetName" DoNotAcceptEvents="true" />
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="32" SuggestedHeight="40" HorizontalAlignment="Left" VerticalAlignment="Center" Brush="ButtonRightArrowBrush1" IsVisible="@HasManyTargets" Command.Click="ExecutePreviousTarget" />
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="32" SuggestedHeight="40" HorizontalAlignment="Right" VerticalAlignment="Center" Brush="ButtonLeftArrowBrush1" IsVisible="@HasManyTargets" Command.Click="ExecuteNextTarget" />
+              </Children>
+            </Widget>
+          </Children>
+        </Widget>
+
+        <!--Same tabs as the options screen, at two thirds of their size. Not in battle, where the outfit is given.-->
+        <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="-270" IsVisible="@CanChangeOutfit" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotAcceptEvents="true">
+          <Children>
+            <ButtonWidget DataSource="{BattleTab}" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" VerticalAlignment="Center" Brush="Header.Tab.Left" IsSelected="@IsSelected" Command.Click="ExecuteSelect">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="20" MarginRight="6" Brush="LoadoutSets.Wheel.Tab.Text" Text="@Name" DoNotAcceptEvents="true" />
+              </Children>
+            </ButtonWidget>
+            <ButtonWidget DataSource="{CivilianTab}" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="164" SuggestedHeight="34" VerticalAlignment="Center" Brush="Header.Tab.Center" IsSelected="@IsSelected" Command.Click="ExecuteSelect">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="6" MarginRight="6" Brush="LoadoutSets.Wheel.Tab.Text" Text="@Name" DoNotAcceptEvents="true" />
+              </Children>
+            </ButtonWidget>
+            <ButtonWidget DataSource="{StealthTab}" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" VerticalAlignment="Center" Brush="Header.Tab.Right" IsSelected="@IsSelected" Command.Click="ExecuteSelect">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="6" MarginRight="20" Brush="LoadoutSets.Wheel.Tab.Text" Text="@Name" DoNotAcceptEvents="true" />
+              </Children>
+            </ButtonWidget>
+          </Children>
+        </ListPanel>
+
+        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="700" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="265" Brush="LoadoutSets.Wheel.Help" Text="@HelpText" DoNotAcceptEvents="true" />
+
+        <!--What the set under the cursor holds-->
+        <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="320" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="420" Brush="Frame1Brush" IsVisible="@IsDetailVisible" DoNotAcceptEvents="true">
+          <Children>
+            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="10" MarginBottom="16" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="16" MarginRight="16" Brush="LoadoutSets.Wheel.DetailTitle" Text="@DetailTitle" DoNotAcceptEvents="true" />
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="14" MarginTop="4" MarginBottom="6" Sprite="StdAssets\Popup\divider" DoNotAcceptEvents="true" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="20" MarginRight="20" Brush="LoadoutSets.Wheel.Detail" Text="@DetailText" DoNotAcceptEvents="true" />
+              </Children>
+            </ListPanel>
+          </Children>
+        </BrushWidget>
+
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

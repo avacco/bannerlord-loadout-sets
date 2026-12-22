@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Español (LA)" />
+  </tags>
+  <strings>
+    <string id="LSetInvalid" text="Loadout Sets: {COUNT} objeto(s) guardado(s) ya no existen en el juego y se han quitado." />
+    <string id="LSetReturn" text="Descargar" />
+    <string id="LSetReturnHint" text="Devuelve a tu inventario el equipo de los sets inactivos, también los civiles y de sigilo, de este héroe o de cualquier otro. Hazlo con todos antes de desinstalar el mod." />
+    <string id="LSetReturnTitle" text="Descargar sets" />
+    <string id="LSetReturnAsk" text="¿Devolver a tu inventario el equipo de los sets inactivos de {HERO} ({COUNT} objetos)? El equipo puesto no cambiará." />
+    <string id="LSetReturnWho" text="¿De quién quieres devolver a tu inventario los sets inactivos? El equipo puesto no cambiará." />
+    <string id="LSetReturnOption" text="{HERO} ({COUNT} objetos)" />
+    <string id="LSetRecovered" text="Se han devuelto a tu inventario {COUNT} objeto(s) de los sets inactivos de {HERO}." />
+    <string id="LSetEmptySwitch" text="El set {SET} está vacío. Equipa lo que quieras guardar en él." />
+    <string id="LSetActive" text="Set {SET} (equipado)" />
+    <string id="LSetInactive" text="Set {SET}" />
+    <string id="LSetEmpty" text="Vacío" />
+    <string id="LSetRenameHint" text="Clic derecho: cambiar nombre" />
+    <string id="LSetRenameTitle" text="Nombre del set {SET}" />
+    <string id="LSetRenameText" text="Hasta {COUNT} caracteres, sin llaves ni signos de mayor o menor. Déjalo en blanco para quitar el nombre." />
+    <string id="LSetBattle" text="Batalla" />
+    <string id="LSetCivilian" text="Civil" />
+    <string id="LSetStealth" text="Sigilo" />
+    <string id="LSetEveryone" text="Todos" />
+    <string id="LSetWheelHelp" text="Q / E: cambiar de atuendo    Esc: cerrar" />
+    <string id="LSetWheelHelpMany" text="Rueda del ratón: cambiar de héroe    Q / E: cambiar de atuendo    Esc: cerrar" />
+    <string id="LSetWheelEmpty" text="Vacío. Elige este set en el inventario y equipa lo que quieras guardar en él." />
+    <string id="LSetWheelAllWorn" text="Todos lo llevan puesto." />
+    <string id="LSetSwitched" text="{HERO} - {OUTFIT}: set {SET} equipado." />
+    <string id="LSetSwitchedMany" text="{OUTFIT}: {COUNT} héroes han cambiado al set {SET}." />
+    <string id="LSetKeyName" text="Rueda de sets" />
+    <string id="LSetKeyDesc" text="Abre la rueda para cambiar de set de equipo en el mapa de campaña. Púlsala y haz clic en un set, o mantenla, apunta a un set y suéltala." />
+    <string id="LSetWheelHelpBattle" text="El cambio tarda 2 segundos. Se interrumpe si te hieren, atacas o bloqueas.    Esc: cerrar" />
+    <string id="LSetChanging" text="Cambiando al set {SET}" />
+    <string id="LSetInterrupted" text="Cambio de set interrumpido." />
+    <string id="LSetBattleNotOwn" text="No llevas puesto tu propio equipo, así que aquí no puedes cambiar de set." />
+    <string id="LSetBattleCarrying" text="Suelta lo que llevas antes de cambiar de set." />
+    <string id="LSetKeyBattleName" text="Rueda de sets (batalla)" />
+    <string id="LSetKeyBattleDesc" text="Abre la rueda para cambiar de set de equipo en plena batalla. Púlsala y haz clic en un set, o mantenla, apunta a un set y suéltala." />
+    <string id="LSetBattleError" text="Loadout Sets: el cambio de set en esta batalla se ha desactivado por un error. Tu equipo está a salvo." />
+    <string id="LSetWheelError" text="Loadout Sets: la rueda se ha desactivado por un error. Tu equipo está a salvo y los botones del inventario siguen funcionando." />
+    <string id="LSetError" text="Loadout Sets: los botones se han desactivado por un error. El equipo guardado sigue en la partida." />
+  </strings>
+</base>

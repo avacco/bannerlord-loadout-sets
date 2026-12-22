@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+  <string id="str_key_name.LoadoutSetsHotKeyCategory_7431" text="{=LSetKeyName}Loadout Wheel" />
+  <string id="str_key_description.LoadoutSetsHotKeyCategory_7431" text="{=LSetKeyDesc}Opens the wheel for switching gear sets on the campaign map. Tap it and click a set, or hold it, point at a set and let go." />
+  <string id="str_key_name.LoadoutSetsHotKeyCategory_7432" text="{=LSetKeyBattleName}Loadout Wheel (battle)" />
+  <string id="str_key_description.LoadoutSetsHotKeyCategory_7432" text="{=LSetKeyBattleDesc}Opens the wheel for switching gear sets in the middle of a battle. Tap it and click a set, or hold it, point at a set and let go." />
+</strings>

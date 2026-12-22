@@ -1,0 +1,30 @@
+# Build output. The build assembles the finished module in bin/<configuration>/net472/LoadoutSets.
+# Module/ is source (prefabs, brushes, texts) and must be committed.
+bin/
+obj/
+*.pdb
+*.binlog
+
+# IDE and user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+*.swp
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Release archives
+*.zip
+*.7z
+*.rar
+
+# Game crash reports and logs (large, and they contain machine details)
+[Cc]rashes/
+*.dmp
+*.log
