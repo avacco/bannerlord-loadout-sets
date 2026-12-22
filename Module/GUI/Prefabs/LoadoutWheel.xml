@@ -3,9 +3,12 @@
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
 
-        <!--Covers the screen: clicking outside the wheel closes it.-->
+        <!--Covers the screen: clicking far from the wheel closes it.-->
         <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#00000055" DoNotAcceptEvents="true" />
         <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.Click="ExecuteClose" />
+
+        <!--Takes the clicks that miss a button, so that they do not close it. A button, because other widgets let them through.-->
+        <ButtonWidget Id="SafeArea" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1400" SuggestedHeight="940" HorizontalAlignment="Center" VerticalAlignment="Center" />
 
         <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="480" SuggestedHeight="480" HorizontalAlignment="Center" VerticalAlignment="Center" DoNotAcceptEvents="true">
           <Children>

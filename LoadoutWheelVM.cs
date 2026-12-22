@@ -177,6 +177,7 @@ public sealed class LoadoutWheelVM : ViewModel
             : new TextObject("{=LSetWheelHelp}Q / E: change outfit    Esc: close");
     }
 
+    /// <summary>The wheel stays open, for changing more than one hero or outfit.</summary>
     internal void Select(int index)
     {
         if (index >= _items.Count)
@@ -187,15 +188,19 @@ public sealed class LoadoutWheelVM : ViewModel
         if (Target.GetHeroesToSwitch(index).Count > 0)
         {
             _apply(Target, index);
-            _close();
-        }
-        else if (Target.IsWorn(index))
-        {
-            _close();
+            Refresh();
         }
     }
 
-    internal void SelectHovered() => _hovered?.ExecuteSelect();
+    /// <summary>For the key being let go over a set: that is a single choice, so the wheel is done.</summary>
+    internal void SelectHovered()
+    {
+        if (_hovered?.IsAvailable == true)
+        {
+            Select(_hovered.Index);
+            _close();
+        }
+    }
 
     private void SetHovered(LoadoutWheelItemVM item, bool isHovered)
     {
@@ -212,7 +217,7 @@ public sealed class LoadoutWheelVM : ViewModel
         RefreshDetail();
     }
 
-    private void Refresh()
+    internal void Refresh()
     {
         TargetName = Target.IsEveryone
             ? new TextObject("{=LSetEveryone}Everyone").ToString()

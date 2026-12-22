@@ -32,12 +32,17 @@ internal sealed class BattleOrders
         _registry = registry;
     }
 
+    /// <summary>Someone has just put on another set.</summary>
+    public event Action Dressed;
+
     /// <summary>One bar per order.</summary>
     public MBBindingList<LoadoutChangeVM> Bars { get; } = new MBBindingList<LoadoutChangeVM>();
 
     public void Start(LoadoutTarget target, int index, IReadOnlyDictionary<Hero, Agent> agents)
     {
-        List<Hero> heroes = target.GetHeroesToSwitch(index).Where(agents.ContainsKey).ToList();
+        // The wheel may have been open for a while, so some may have fallen or be changing to that set already.
+        List<Hero> heroes = target.GetHeroesToSwitch(index).Where(hero => agents.TryGetValue(hero, out Agent agent) && agent.IsActive()
+            && !_orders.Any(order => order.Index == index && order.Members.Any(member => member.Hero == hero))).ToList();
         if (heroes.Count == 0)
         {
             return;
@@ -135,6 +140,7 @@ internal sealed class BattleOrders
         PartyBase.MainParty.MemberRoster.UpdateVersion();
         PartyBase.MainParty.SetVisualAsDirty();
         order.Switched.Add(member.Hero);
+        Dressed?.Invoke();
         Leave(order, member);
     }
 

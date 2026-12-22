@@ -51,6 +51,7 @@ public sealed class BattleLoadoutView : MissionView
     {
         _registry = registry;
         _orders = new BattleOrders(registry);
+        _orders.Dressed += () => _wheel?.Refresh();
         _reportError = reportError;
 
         // Asked before the escape menu, so that Esc closes the wheel first.
@@ -150,7 +151,7 @@ public sealed class BattleLoadoutView : MissionView
             return;
         }
 
-        if (_isWheelDone || !CanUse() || _wheelLayer.Input.IsKeyReleased(InputKey.RightMouseButton))
+        if (_isWheelDone || !CanUse())
         {
             CloseWheel();
             return;
@@ -299,7 +300,7 @@ public sealed class BattleLoadoutView : MissionView
         _orders.Tick(dt);
         if (_orders.Bars.Count > 0 && _barsLayer == null)
         {
-            _bars = new LoadoutChangesVM(_orders.Bars);
+            _bars = new LoadoutChangesVM(_orders.Bars) { IsBesideWheel = _wheel != null };
             _barsLayer = new GauntletLayer("LoadoutChange", 20);
             _barsLayer.LoadMovie("LoadoutChange", _bars);
             MissionScreen.AddLayer(_barsLayer);
@@ -307,6 +308,11 @@ public sealed class BattleLoadoutView : MissionView
         else if (_orders.Bars.Count == 0)
         {
             CloseBars();
+        }
+
+        if (_bars != null)
+        {
+            _bars.IsBesideWheel = _wheel != null;
         }
     }
 

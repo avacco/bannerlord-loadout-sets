@@ -6,6 +6,7 @@ namespace LoadoutSets;
 public sealed class LoadoutChangesVM : ViewModel
 {
     private MBBindingList<LoadoutChangeVM> _changes;
+    private bool _isBesideWheel;
 
     internal LoadoutChangesVM(MBBindingList<LoadoutChangeVM> changes)
     {
@@ -18,6 +19,27 @@ public sealed class LoadoutChangesVM : ViewModel
         get => _changes;
         set => SetField(ref _changes, value, nameof(Changes));
     }
+
+    /// <summary>The usual place of the bars is under the wheel, so they move to its left while it is open.</summary>
+    internal bool IsBesideWheel
+    {
+        get => _isBesideWheel;
+        set
+        {
+            if (value != _isBesideWheel)
+            {
+                _isBesideWheel = value;
+                OnPropertyChangedWithValue(OffsetX, nameof(OffsetX));
+                OnPropertyChangedWithValue(OffsetY, nameof(OffsetY));
+            }
+        }
+    }
+
+    [DataSourceProperty]
+    public float OffsetX => _isBesideWheel ? -600f : 0f;
+
+    [DataSourceProperty]
+    public float OffsetY => _isBesideWheel ? -270f : 0f;
 }
 
 public sealed class LoadoutChangeVM : ViewModel

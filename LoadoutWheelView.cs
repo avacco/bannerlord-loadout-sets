@@ -21,6 +21,7 @@ public sealed class LoadoutWheelView : MapView
     private LoadoutWheelVM _viewModel;
     private CampaignTimeControlMode _previousTimeMode;
     private bool _isTimePaused;
+    private bool _hasSwitched;
     private bool _isKeyHeld = true;
     private float _heldSeconds;
     private float _scrollPause;
@@ -91,7 +92,7 @@ public sealed class LoadoutWheelView : MapView
     internal void Tick(float dt)
     {
         IInputContext input = Layer.Input;
-        if (input.IsHotKeyReleased("Exit") || input.IsKeyReleased(InputKey.RightMouseButton))
+        if (input.IsHotKeyReleased("Exit"))
         {
             _viewModel.ExecuteClose();
             return;
@@ -155,13 +156,20 @@ public sealed class LoadoutWheelView : MapView
         }
     }
 
-    private static void Apply(LoadoutTarget target, int index)
+    private void Apply(LoadoutTarget target, int index)
     {
         List<Hero> switched = target.SwitchTo(index);
         PartyBase.MainParty.MemberRoster.UpdateVersion();
         PartyBase.MainParty.SetVisualAsDirty();
         UISoundsHelper.PlayUISound(UISoundsHelper.DefaultSounds.TransferSound);
 
+        if (_hasSwitched)
+        {
+            // These are shown one after another, and only the last change made here matters.
+            MBInformationManager.ClearQuickInformations();
+        }
+
+        _hasSwitched = true;
         MBInformationManager.AddQuickInformation(
             LoadoutTexts.GetSwitchedMessage(switched, target.Outfit, target.GetSetName(switched, index)));
     }
