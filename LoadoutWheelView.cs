@@ -6,7 +6,6 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;
-using TaleWorlds.Localization;
 using TaleWorlds.MountAndBlade.View;
 using TaleWorlds.ScreenSystem;
 
@@ -163,12 +162,7 @@ public sealed class LoadoutWheelView : MapView
         PartyBase.MainParty.SetVisualAsDirty();
         UISoundsHelper.PlayUISound(UISoundsHelper.DefaultSounds.TransferSound);
 
-        string setName = target.GetSetName(switched, index);
-        MBInformationManager.AddQuickInformation(switched.Count == 1
-            ? LoadoutTexts.GetSwitchedMessage(switched[0], target.Outfit, setName)
-            : new TextObject("{=LSetSwitchedMany}{OUTFIT}: {COUNT} heroes switched to set {SET}.")
-                .SetTextVariable("OUTFIT", Outfits.GetName(target.Outfit))
-                .SetTextVariable("COUNT", switched.Count)
-                .SetTextVariable("SET", setName));
+        MBInformationManager.AddQuickInformation(
+            LoadoutTexts.GetSwitchedMessage(switched, target.Outfit, target.GetSetName(switched, index)));
     }
 }

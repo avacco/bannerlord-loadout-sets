@@ -33,9 +33,10 @@ public sealed class SubModule : MBSubModuleBase
     public override void OnMissionBehaviorInitialize(Mission mission)
     {
         base.OnMissionBehaviorInitialize(mission);
-        if (Campaign.Current != null && MissionState.Current?.Handler is MissionScreen screen)
+        LoadoutRegistry registry = Campaign.Current?.GetCampaignBehavior<LoadoutSetsCampaignBehavior>()?.Registry;
+        if (registry != null && MissionState.Current?.Handler is MissionScreen screen)
         {
-            var view = new BattleLoadoutView(exception => Report(exception,
+            var view = new BattleLoadoutView(registry, exception => Report(exception,
                 new TextObject("{=LSetBattleError}Loadout Sets: changing sets in this battle was disabled because of an error. Your gear is safe.")));
             mission.AddMissionBehavior(view);
 

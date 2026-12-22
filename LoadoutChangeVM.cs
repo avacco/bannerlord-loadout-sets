@@ -2,7 +2,24 @@ using TaleWorlds.Library;
 
 namespace LoadoutSets;
 
-/// <summary>The bar shown while the player changes gear in battle.</summary>
+/// <summary>The bars shown while characters change gear in battle.</summary>
+public sealed class LoadoutChangesVM : ViewModel
+{
+    private MBBindingList<LoadoutChangeVM> _changes;
+
+    internal LoadoutChangesVM(MBBindingList<LoadoutChangeVM> changes)
+    {
+        _changes = changes;
+    }
+
+    [DataSourceProperty]
+    public MBBindingList<LoadoutChangeVM> Changes
+    {
+        get => _changes;
+        set => SetField(ref _changes, value, nameof(Changes));
+    }
+}
+
 public sealed class LoadoutChangeVM : ViewModel
 {
     private string _text;

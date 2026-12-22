@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -17,24 +18,22 @@ using EquipmentType = TaleWorlds.Core.Equipment.EquipmentType;
 namespace LoadoutSets;
 
 /// <summary>
-/// Changes the player's set in the middle of a battle: a wheel to choose it, with time slowed down,
-/// and then a couple of seconds to put it on, which a wound interrupts.
+/// The wheel for changing the sets of the player and their companions in the middle of a battle.
+/// Time slows down while it is open.
 /// </summary>
 public sealed class BattleLoadoutView : MissionView
 {
     // Below this the key was tapped rather than held, and the wheel stays open for clicking.
     private const float HoldSeconds = 0.25f;
-    private const float ChangeSeconds = 2f;
-
-    // How long to wait after that for the character to finish a jump, a reload or the like.
-    private const float MaxWaitSeconds = 3f;
+    private const float ScrollPauseSeconds = 0.1f;
 
     // The same as the game's own weapon wheel.
     private const float SlowMotion = 0.25f;
     private const int SlowMotionId = 7432;
 
+    private readonly LoadoutRegistry _registry;
     private readonly Action<Exception> _reportError;
-    private readonly BattleGear _gear = new BattleGear();
+    private readonly BattleOrders _orders;
 
     private bool _isDisabled;
     private bool _isTimeSlowed;
@@ -43,17 +42,15 @@ public sealed class BattleLoadoutView : MissionView
     private bool _isWheelDone;
     private bool _isKeyHeld;
     private float _heldSeconds;
+    private float _scrollPause;
 
-    private GauntletLayer _changeLayer;
-    private LoadoutChangeVM _change;
-    private Agent _changingAgent;
-    private EquipmentType _changingOutfit;
-    private int _changingTo;
-    private float _changeSeconds;
-    private bool _isHurt;
+    private GauntletLayer _barsLayer;
+    private LoadoutChangesVM _bars;
 
-    internal BattleLoadoutView(Action<Exception> reportError)
+    internal BattleLoadoutView(LoadoutRegistry registry, Action<Exception> reportError)
     {
+        _registry = registry;
+        _orders = new BattleOrders(registry);
         _reportError = reportError;
 
         // Asked before the escape menu, so that Esc closes the wheel first.
@@ -69,16 +66,15 @@ public sealed class BattleLoadoutView : MissionView
     public override void OnMissionTick(float dt)
     {
         base.OnMissionTick(dt);
-        Guard(() => TickChange(dt));
+        Guard(() => TickOrders(dt));
     }
 
     public override void OnAgentHit(Agent affectedAgent, Agent affectorAgent, in MissionWeapon affectorWeapon, in Blow blow, in AttackCollisionData attackCollisionData)
     {
         base.OnAgentHit(affectedAgent, affectorAgent, in affectorWeapon, in blow, in attackCollisionData);
-        if (affectedAgent == _changingAgent && blow.InflictedDamage > 0)
+        if (blow.InflictedDamage > 0)
         {
-            // Handled in the next tick: the game is still resolving the blow.
-            _isHurt = true;
+            _orders.OnHurt(affectedAgent);
         }
     }
 
@@ -105,7 +101,12 @@ public sealed class BattleLoadoutView : MissionView
 
     public override void OnMissionScreenFinalize()
     {
-        Guard(CloseEverything);
+        // The characters are leaving with the mission, so their orders need no undoing.
+        Guard(() =>
+        {
+            CloseWheel();
+            CloseBars();
+        });
         base.OnMissionScreenFinalize();
     }
 
@@ -132,7 +133,8 @@ public sealed class BattleLoadoutView : MissionView
     private void CloseEverything()
     {
         CloseWheel();
-        EndChange();
+        _orders.CancelAll();
+        CloseBars();
     }
 
     private void TickWheel(float dt)
@@ -152,6 +154,14 @@ public sealed class BattleLoadoutView : MissionView
         {
             CloseWheel();
             return;
+        }
+
+        _scrollPause -= dt;
+        float scroll = _wheelLayer.Input.GetDeltaMouseScroll();
+        if (scroll != 0f && _scrollPause <= 0f)
+        {
+            _wheel.MoveTarget(scroll > 0f ? -1 : 1);
+            _scrollPause = ScrollPauseSeconds;
         }
 
         TickOpeningKey(dt);
@@ -195,11 +205,11 @@ public sealed class BattleLoadoutView : MissionView
 
     private void TryOpenWheel()
     {
-        if (_change != null || MissionScreen.IsRadialMenuActive || !CanUse())
+        if (MissionScreen.IsRadialMenuActive || !CanUse())
         {
             // Nothing is shown, since the key may be pressed by accident, but the log tells why it did not open.
             Agent main = Mission.MainAgent;
-            Debug.Print($"[LoadoutSets] The battle wheel cannot open now. Changing: {_change != null}, other wheel: {MissionScreen.IsRadialMenuActive}, "
+            Debug.Print($"[LoadoutSets] The battle wheel cannot open now. Other wheel: {MissionScreen.IsRadialMenuActive}, "
                 + $"mode: {Mission.Mode}, ended: {Mission.MissionEnded}, orders: {Mission.IsOrderMenuOpen}, paused: {MBCommon.IsPaused}, "
                 + $"suspended: {IsViewSuspended}, photo: {MissionScreen.IsPhotoModeEnabled}, dialog: {((IMissionScreen)MissionScreen).GetDisplayDialog()}, "
                 + $"character: {main?.Name}, controlled: {main?.IsPlayerControlled}, busy: {main?.IsUsingGameObject}, in water: {main?.IsInWater()}");
@@ -207,7 +217,7 @@ public sealed class BattleLoadoutView : MissionView
         }
 
         Agent agent = Mission.MainAgent;
-        EquipmentType? outfit = BattleGear.GetWornOutfit(Hero.MainHero, agent.SpawnEquipment, Mission.DoesMissionRequireCivilianEquipment);
+        EquipmentType? outfit = BattleGear.GetWornOutfit(Hero.MainHero, agent);
         if (outfit == null)
         {
             MBInformationManager.AddQuickInformation(new TextObject("{=LSetBattleNotOwn}You are not wearing your own gear, so you cannot change sets here."));
@@ -220,10 +230,12 @@ public sealed class BattleLoadoutView : MissionView
             return;
         }
 
-        LoadoutRegistry registry = GetRegistry();
+        List<(Hero Hero, Agent Agent, EquipmentType Outfit)> companions = GetCompanions();
+        Dictionary<Hero, Agent> agents = companions.ToDictionary(companion => companion.Hero, companion => companion.Agent);
+        agents.Add(Hero.MainHero, agent);
         _wheel = new LoadoutWheelVM(
-            worn => LoadoutTarget.CreateAll(registry, worn, Hero.MainHero, Enumerable.Empty<Hero>()),
-            StartChange, () => _isWheelDone = true, outfit);
+            worn => LoadoutTarget.CreateAll(_registry, worn, Hero.MainHero, companions.Select(companion => (companion.Hero, companion.Outfit))),
+            (target, index) => _orders.Start(target, index, agents), () => _isWheelDone = true, outfit);
         _isWheelDone = false;
         _isKeyHeld = true;
         _heldSeconds = 0f;
@@ -258,113 +270,55 @@ public sealed class BattleLoadoutView : MissionView
         _wheel = null;
     }
 
-    private void StartChange(LoadoutTarget target, int index)
+    /// <summary>The player's companions in this battle who are wearing their own gear.</summary>
+    private List<(Hero Hero, Agent Agent, EquipmentType Outfit)> GetCompanions()
     {
-        _changingAgent = Mission.MainAgent;
-        _changingOutfit = target.Outfit;
-        _changingTo = index;
-        _changeSeconds = 0f;
-        _isHurt = false;
-
-        TextObject text = new TextObject("{=LSetChanging}Changing to set {SET}")
-            .SetTextVariable("SET", target.GetSetName(target.Heroes.ToList(), index));
-        _change = new LoadoutChangeVM(text.ToString());
-        _changeLayer = new GauntletLayer("LoadoutChange", 20);
-        _changeLayer.LoadMovie("LoadoutChange", _change);
-        MissionScreen.AddLayer(_changeLayer);
-    }
-
-    private void TickChange(float dt)
-    {
-        if (_change == null)
+        var companions = new List<(Hero, Agent, EquipmentType)>();
+        foreach (Agent agent in Mission.Agents)
         {
-            return;
-        }
-
-        Agent agent = _changingAgent;
-        if (agent != Mission.MainAgent || !agent.IsActive() || Mission.MissionEnded)
-        {
-            EndChange();
-            return;
-        }
-
-        const Agent.MovementControlFlag fighting = Agent.MovementControlFlag.AttackMask
-            | Agent.MovementControlFlag.DefendMask | Agent.MovementControlFlag.DefendBlock;
-        if (_isHurt || (agent.MovementFlags & fighting) != 0 || agent.IsUsingGameObject || agent.IsInWater()
-            || !agent.Equipment[EquipmentIndex.ExtraWeaponSlot].IsEmpty)
-        {
-            Interrupt();
-            return;
-        }
-
-        _changeSeconds += dt;
-        _change.Progress = Math.Min(100, (int)(_changeSeconds / ChangeSeconds * 100f));
-        if (_changeSeconds < ChangeSeconds)
-        {
-            return;
-        }
-
-        if (!IsBusy(agent))
-        {
-            FinishChange();
-        }
-        else if (_changeSeconds > ChangeSeconds + MaxWaitSeconds)
-        {
-            Interrupt();
-        }
-    }
-
-    /// <summary>Whether the character is in the middle of a movement that involves the weapons or the whole body.</summary>
-    private static bool IsBusy(Agent agent)
-    {
-        for (int channel = 0; channel <= 1; channel++)
-        {
-            Agent.ActionCodeType action = agent.GetCurrentActionType(channel);
-            if ((action >= Agent.ActionCodeType.DefendFist && action <= Agent.ActionCodeType.SwitchAlternative)
-                || (action >= Agent.ActionCodeType.Mount && action <= Agent.ActionCodeType.Dash)
-                || (action >= Agent.ActionCodeType.LadderRaise && action <= Agent.ActionCodeType.MountStrike))
+            Hero hero = (agent.Character as CharacterObject)?.HeroObject;
+            if (hero != null && hero != Hero.MainHero && companions.All(companion => companion.Item1 != hero)
+                && hero.PartyBelongedTo == MobileParty.MainParty && LoadoutRegistry.CanChangeGear(hero)
+                && agent.IsActive() && agent.IsAIControlled && agent.Team == Mission.MainAgent.Team
+                && BattleGear.GetWornOutfit(hero, agent) is EquipmentType outfit)
             {
-                return true;
+                companions.Add((hero, agent, outfit));
             }
         }
 
-        return false;
+        return companions;
     }
 
-    private void FinishChange()
+    private void TickOrders(float dt)
     {
-        Agent agent = _changingAgent;
-        EquipmentType outfit = _changingOutfit;
-        int index = _changingTo;
-        EndChange();
-
-        Hero hero = Hero.MainHero;
-        LoadoutStorage storage = GetRegistry().Get(hero, outfit);
-        _gear.SwitchTo(agent, storage, Outfits.GetGear(hero, outfit), index);
-        PartyBase.MainParty.MemberRoster.UpdateVersion();
-        PartyBase.MainParty.SetVisualAsDirty();
-        UISoundsHelper.PlayUISound(UISoundsHelper.DefaultSounds.TransferSound);
-        MBInformationManager.AddQuickInformation(LoadoutTexts.GetSwitchedMessage(hero, outfit, LoadoutTexts.GetSetName(storage, index)));
-    }
-
-    private void Interrupt()
-    {
-        EndChange();
-        MBInformationManager.AddQuickInformation(new TextObject("{=LSetInterrupted}Set change interrupted."));
-    }
-
-    private void EndChange()
-    {
-        _changingAgent = null;
-        if (_changeLayer != null)
+        if (Mission.MissionEnded)
         {
-            MissionScreen.RemoveLayer(_changeLayer);
-            _changeLayer = null;
+            _orders.CancelAll();
         }
 
-        _change?.OnFinalize();
-        _change = null;
+        _orders.Tick(dt);
+        if (_orders.Bars.Count > 0 && _barsLayer == null)
+        {
+            _bars = new LoadoutChangesVM(_orders.Bars);
+            _barsLayer = new GauntletLayer("LoadoutChange", 20);
+            _barsLayer.LoadMovie("LoadoutChange", _bars);
+            MissionScreen.AddLayer(_barsLayer);
+        }
+        else if (_orders.Bars.Count == 0)
+        {
+            CloseBars();
+        }
     }
 
-    private static LoadoutRegistry GetRegistry() => Campaign.Current.GetCampaignBehavior<LoadoutSetsCampaignBehavior>().Registry;
+    private void CloseBars()
+    {
+        if (_barsLayer != null)
+        {
+            MissionScreen.RemoveLayer(_barsLayer);
+            _barsLayer = null;
+        }
+
+        _bars?.OnFinalize();
+        _bars = null;
+    }
 }

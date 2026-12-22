@@ -18,15 +18,16 @@ internal sealed class BattleGear
     private static readonly EquipmentIndex[] FixedSlots =
         { EquipmentIndex.ExtraWeaponSlot, EquipmentIndex.Horse, EquipmentIndex.HorseHarness };
 
-    private readonly Dictionary<(EquipmentType Outfit, int Set), MissionWeapon[]> _usedWeapons =
-        new Dictionary<(EquipmentType, int), MissionWeapon[]>();
-
-    private Agent _agent;
+    private readonly Dictionary<(Agent Agent, EquipmentType Outfit, int Set), MissionWeapon[]> _usedWeapons =
+        new Dictionary<(Agent, EquipmentType, int), MissionWeapon[]>();
 
     /// <summary>
     /// The outfit the hero brought to the battle, or null if they are wearing something that is not
     /// theirs, such as the gear lent for tournaments.
     /// </summary>
+    public static EquipmentType? GetWornOutfit(Hero hero, Agent agent) =>
+        GetWornOutfit(hero, agent.SpawnEquipment, agent.Mission.DoesMissionRequireCivilianEquipment);
+
     public static EquipmentType? GetWornOutfit(Hero hero, Equipment worn, bool isCivilianFirst)
     {
         EquipmentType[] order = isCivilianFirst
@@ -59,12 +60,6 @@ internal sealed class BattleGear
     /// <summary>Switches the hero's set for good, as on the map, and dresses the character in the battle accordingly.</summary>
     public void SwitchTo(Agent agent, LoadoutStorage storage, Equipment gear, int index)
     {
-        if (_agent != agent)
-        {
-            _usedWeapons.Clear();
-            _agent = agent;
-        }
-
         MissionWeapon[] current = Enumerable.Range(0, (int)EquipmentIndex.ExtraWeaponSlot).Select(slot => agent.Equipment[slot]).ToArray();
         int previous = storage.ActiveIndex;
         if (!storage.SwitchTo(index, gear))
@@ -72,8 +67,8 @@ internal sealed class BattleGear
             return;
         }
 
-        _usedWeapons[(storage.Outfit, previous)] = current;
-        _usedWeapons.TryGetValue((storage.Outfit, index), out MissionWeapon[] weapons);
+        _usedWeapons[(agent, storage.Outfit, previous)] = current;
+        _usedWeapons.TryGetValue((agent, storage.Outfit, index), out MissionWeapon[] weapons);
         PutOn(agent, Combine(gear, agent.SpawnEquipment), weapons);
     }
 

@@ -6,19 +6,23 @@
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
 
-        <!--Text and the same bar the game shows when leaving the battlefield-->
-        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="700" SuggestedHeight="64" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="210" DoNotAcceptEvents="true">
-          <Children>
-            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34" VerticalAlignment="Top" Brush="LoadoutSets.Change.Text" Text="@Text" DoNotAcceptEvents="true" />
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="320" SuggestedHeight="20" HorizontalAlignment="Center" VerticalAlignment="Bottom" DoNotAcceptEvents="true">
+        <!--One per order: text and the same bar the game shows when leaving the battlefield-->
+        <ListPanel DataSource="{Changes}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="210" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true">
+          <ItemTemplate>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="700" SuggestedHeight="64" MarginTop="8" DoNotAcceptEvents="true">
               <Children>
-                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="General\Slider\slider_inner_canvas" DoNotAcceptEvents="true" />
-                <FillBar WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!LoadoutSets.Change.Fill.Height" VerticalAlignment="Center" PositionYOffset="2" MaxAmount="100" CurrentAmount="@Progress" InitialAmount="@Progress" Brush="BoundaryCrossing.FillBar.Fill" DoNotAcceptEvents="true" />
-                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Slider" DoNotAcceptEvents="true" />
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34" VerticalAlignment="Top" Brush="LoadoutSets.Change.Text" Text="@Text" DoNotAcceptEvents="true" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="320" SuggestedHeight="20" HorizontalAlignment="Center" VerticalAlignment="Bottom" DoNotAcceptEvents="true">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="General\Slider\slider_inner_canvas" DoNotAcceptEvents="true" />
+                    <FillBar WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!LoadoutSets.Change.Fill.Height" VerticalAlignment="Center" PositionYOffset="2" MaxAmount="100" CurrentAmount="@Progress" InitialAmount="@Progress" Brush="BoundaryCrossing.FillBar.Fill" DoNotAcceptEvents="true" />
+                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Slider" DoNotAcceptEvents="true" />
+                  </Children>
+                </Widget>
               </Children>
             </Widget>
-          </Children>
-        </Widget>
+          </ItemTemplate>
+        </ListPanel>
 
       </Children>
     </Widget>

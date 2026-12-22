@@ -33,11 +33,15 @@
     <string id="LSetKeyDesc" text="Abre la rueda para cambiar de set de equipo en el mapa de campaña. Púlsala y haz clic en un set, o mantenla, apunta a un set y suéltala." />
     <string id="LSetWheelHelpBattle" text="El cambio tarda 2 segundos. Se interrumpe si te hieren, atacas o bloqueas.    Esc: cerrar" />
     <string id="LSetChanging" text="Cambiando al set {SET}" />
+    <string id="LSetWheelHelpBattleMany" text="Rueda del ratón: cambiar de héroe    El cambio tarda 2 segundos y una herida lo interrumpe.    Esc: cerrar" />
+    <string id="LSetChangingOther" text="{HERO}: cambiando al set {SET}" />
+    <string id="LSetChangingMany" text="{COUNT} héroes: cambiando al set {SET}" />
+    <string id="LSetInterruptedOther" text="{HERO}: cambio de set interrumpido." />
     <string id="LSetInterrupted" text="Cambio de set interrumpido." />
     <string id="LSetBattleNotOwn" text="No llevas puesto tu propio equipo, así que aquí no puedes cambiar de set." />
     <string id="LSetBattleCarrying" text="Suelta lo que llevas antes de cambiar de set." />
     <string id="LSetKeyBattleName" text="Rueda de sets (batalla)" />
-    <string id="LSetKeyBattleDesc" text="Abre la rueda para cambiar de set de equipo en plena batalla. Púlsala y haz clic en un set, o mantenla, apunta a un set y suéltala." />
+    <string id="LSetKeyBattleDesc" text="Abre la rueda para cambiar tus sets de equipo y los de tus compañeros en plena batalla. Púlsala y haz clic en un set, o mantenla, apunta a un set y suéltala." />
     <string id="LSetBattleError" text="Loadout Sets: el cambio de set en esta batalla se ha desactivado por un error. Tu equipo está a salvo." />
     <string id="LSetWheelError" text="Loadout Sets: la rueda se ha desactivado por un error. Tu equipo está a salvo y los botones del inventario siguen funcionando." />
     <string id="LSetError" text="Loadout Sets: los botones se han desactivado por un error. El equipo guardado sigue en la partida." />

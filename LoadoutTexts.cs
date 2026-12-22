@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
@@ -31,11 +32,13 @@ internal static class LoadoutTexts
         return title.ToString();
     }
 
-    public static TextObject GetSwitchedMessage(Hero hero, EquipmentType outfit, string setName) =>
-        new TextObject("{=LSetSwitched}{HERO} - {OUTFIT}: set {SET} equipped.")
-            .SetTextVariable("HERO", hero.Name)
-            .SetTextVariable("OUTFIT", Outfits.GetName(outfit))
-            .SetTextVariable("SET", setName);
+    public static TextObject GetSwitchedMessage(List<Hero> heroes, EquipmentType outfit, string setName)
+    {
+        TextObject message = heroes.Count == 1
+            ? new TextObject("{=LSetSwitched}{HERO} - {OUTFIT}: set {SET} equipped.").SetTextVariable("HERO", heroes[0].Name)
+            : new TextObject("{=LSetSwitchedMany}{OUTFIT}: {COUNT} heroes switched to set {SET}.").SetTextVariable("COUNT", heroes.Count);
+        return message.SetTextVariable("OUTFIT", Outfits.GetName(outfit)).SetTextVariable("SET", setName);
+    }
 
     /// <summary>The items of a set, one per line.</summary>
     public static string GetSetContents(Hero hero, LoadoutStorage storage, int index)

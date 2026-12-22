@@ -5,7 +5,7 @@ using EquipmentType = TaleWorlds.Core.Equipment.EquipmentType;
 
 namespace LoadoutSets;
 
-/// <summary>Who the map wheel acts on: one hero, or the player and companions together, in one outfit.</summary>
+/// <summary>Who the wheel acts on: one hero, or the player and companions together, in one outfit.</summary>
 internal sealed class LoadoutTarget
 {
     private readonly LoadoutRegistry _registry;
@@ -28,17 +28,26 @@ internal sealed class LoadoutTarget
     /// never been used are left out: there is nothing to switch them to.
     /// </summary>
     public static List<LoadoutTarget> CreateAll(
-        LoadoutRegistry registry, EquipmentType outfit, Hero player, IEnumerable<Hero> companions)
+        LoadoutRegistry registry, EquipmentType outfit, Hero player, IEnumerable<Hero> companions) =>
+        CreateAll(registry, outfit, player, companions.Select(hero => (hero, outfit)));
+
+    /// <summary>
+    /// The same when each companion may be wearing a different outfit, as in some hideouts.
+    /// "Everyone" is then the player and those dressed like them.
+    /// </summary>
+    public static List<LoadoutTarget> CreateAll(
+        LoadoutRegistry registry, EquipmentType outfit, Hero player, IEnumerable<(Hero Hero, EquipmentType Outfit)> companions)
     {
         var targets = new List<LoadoutTarget> { new LoadoutTarget(registry, outfit, new[] { player }) };
-        List<Hero> used = companions.Where(hero => hero != player
-            && registry.Get(hero, outfit).IsInUse && Outfits.GetGear(hero, outfit) != null).ToList();
-        if (used.Count > 0)
+        List<(Hero Hero, EquipmentType Outfit)> used = companions.Where(companion => companion.Hero != player
+            && registry.Get(companion.Hero, companion.Outfit).IsInUse && Outfits.GetGear(companion.Hero, companion.Outfit) != null).ToList();
+        List<Hero> alike = used.Where(companion => companion.Outfit == outfit).Select(companion => companion.Hero).ToList();
+        if (alike.Count > 0)
         {
-            targets.Add(new LoadoutTarget(registry, outfit, new[] { player }.Concat(used)));
-            targets.AddRange(used.Select(hero => new LoadoutTarget(registry, outfit, new[] { hero })));
+            targets.Add(new LoadoutTarget(registry, outfit, new[] { player }.Concat(alike)));
         }
 
+        targets.AddRange(used.Select(companion => new LoadoutTarget(registry, companion.Outfit, new[] { companion.Hero })));
         return targets;
     }
 

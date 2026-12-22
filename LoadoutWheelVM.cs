@@ -155,7 +155,9 @@ public sealed class LoadoutWheelVM : ViewModel
     {
         if (!CanChangeOutfit)
         {
-            return new TextObject("{=LSetWheelHelpBattle}Changing takes 2 seconds. Being hurt, attacking or blocking interrupts it.    Esc: close");
+            return HasManyTargets
+                ? new TextObject("{=LSetWheelHelpBattleMany}Mouse wheel: change hero    Changing takes 2 seconds and a wound interrupts it.    Esc: close")
+                : new TextObject("{=LSetWheelHelpBattle}Changing takes 2 seconds. Being hurt, attacking or blocking interrupts it.    Esc: close");
         }
 
         return HasManyTargets
@@ -198,6 +200,12 @@ public sealed class LoadoutWheelVM : ViewModel
         TargetName = Target.IsEveryone
             ? new TextObject("{=LSetEveryone}Everyone").ToString()
             : Target.Heroes[0].Name.ToString();
+        if (!GetTab(Target.Outfit).IsSelected)
+        {
+            // A companion who came to the battle in a different outfit.
+            TargetName += " (" + Outfits.GetName(Target.Outfit) + ")";
+        }
+
         foreach (LoadoutWheelItemVM item in _items)
         {
             item.Name = Target.GetName(item.Index);

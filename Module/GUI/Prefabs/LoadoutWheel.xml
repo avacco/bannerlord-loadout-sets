@@ -61,7 +61,7 @@
           </Children>
         </ListPanel>
 
-        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="700" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="265" Brush="LoadoutSets.Wheel.Help" Text="@HelpText" DoNotAcceptEvents="true" />
+        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1000" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" PositionYOffset="265" Brush="LoadoutSets.Wheel.Help" Text="@HelpText" DoNotAcceptEvents="true" />
 
         <!--What the set under the cursor holds-->
         <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="320" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="420" Brush="Frame1Brush" IsVisible="@IsDetailVisible" DoNotAcceptEvents="true">
