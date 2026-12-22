@@ -6,6 +6,7 @@
     <GameFolder Condition="'$(GameFolder)' == ''">$(MSBuildProjectDirectory)\..\..</GameFolder>
     <GameBin>$(GameFolder)\bin\Win64_Shipping_Client</GameBin>
     <NativeBin>$(GameFolder)\Modules\Native\bin\Win64_Shipping_Client</NativeBin>
+    <McmBin>$(GameFolder)\Modules\Bannerlord.MBOptionScreen\bin\Win64_Shipping_Client</McmBin>
     <SandBoxBin>$(GameFolder)\Modules\SandBox\bin\Win64_Shipping_Client</SandBoxBin>
   </PropertyGroup>
 
@@ -28,6 +29,7 @@
     <Reference Include="$(GameBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
     <Reference Include="$(GameBin)\TaleWorlds.ScreenSystem.dll" Private="false" />
     <Reference Include="$(NativeBin)\TaleWorlds.MountAndBlade.View.dll" Private="false" />
+    <Reference Include="$(McmBin)\MCMv5.dll" Private="false" />
     <Reference Include="$(SandBoxBin)\SandBox.GauntletUI.dll" Private="false" />
     <Reference Include="$(SandBoxBin)\SandBox.View.dll" Private="false" />
   </ItemGroup>

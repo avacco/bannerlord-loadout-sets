@@ -15,12 +15,6 @@ public sealed class SubModule : MBSubModuleBase
     private bool _isOverlayDisabled;
     private bool _isWheelDisabled;
 
-    protected override void OnBeforeInitialModuleScreenSetAsRoot()
-    {
-        base.OnBeforeInitialModuleScreenSetAsRoot();
-        LoadoutWheelKey.Register();
-    }
-
     protected override void OnGameStart(Game game, IGameStarter gameStarter)
     {
         base.OnGameStart(game, gameStarter);

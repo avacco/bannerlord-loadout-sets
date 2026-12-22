@@ -46,7 +46,7 @@ internal sealed class LoadoutWheel
     private static bool IsKeyPressed(MapScreen screen)
     {
         IInputContext input = screen.SceneLayer?.Input;
-        return input != null && input.IsKeyPressed(LoadoutWheelKey.Current)
+        return input != null && input.IsKeyPressed(LoadoutSettings.MapKey)
             && !input.IsShiftDown() && !input.IsControlDown() && !input.IsAltDown();
     }
 

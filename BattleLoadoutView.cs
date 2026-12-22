@@ -141,7 +141,7 @@ public sealed class BattleLoadoutView : MissionView
     {
         if (_wheel == null)
         {
-            if (Input.IsKeyPressed(LoadoutWheelKey.CurrentInBattle)
+            if (LoadoutSettings.IsBattleAllowed && Input.IsKeyPressed(LoadoutSettings.BattleKey)
                 && !Input.IsShiftDown() && !Input.IsControlDown() && !Input.IsAltDown())
             {
                 TryOpenWheel();
@@ -170,7 +170,7 @@ public sealed class BattleLoadoutView : MissionView
     /// <summary>Tap to open and click, or hold, point at a set and let go.</summary>
     private void TickOpeningKey(float dt)
     {
-        InputKey key = LoadoutWheelKey.CurrentInBattle;
+        InputKey key = LoadoutSettings.BattleKey;
         if (!_isKeyHeld)
         {
             if (Input.IsKeyPressed(key))

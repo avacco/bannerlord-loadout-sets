@@ -127,12 +127,12 @@ public sealed class LoadoutWheelView : MapView
 
     /// <summary>The player may have assigned one of these to the wheel itself, and then it only closes it.</summary>
     private static bool IsPressed(IInputContext input, InputKey key) =>
-        key != LoadoutWheelKey.Current && input.IsKeyPressed(key);
+        key != LoadoutSettings.MapKey && input.IsKeyPressed(key);
 
     /// <summary>Tap to open and click, or hold, point at a set and let go.</summary>
     private void TickOpeningKey(IInputContext input, float dt)
     {
-        InputKey key = LoadoutWheelKey.Current;
+        InputKey key = LoadoutSettings.MapKey;
         if (!_isKeyHeld)
         {
             if (input.IsKeyPressed(key))
