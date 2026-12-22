@@ -34,15 +34,11 @@
     <string id="LSetCivilian" text="Civil" />
     <string id="LSetStealth" text="Sigilo" />
     <string id="LSetEveryone" text="Todos" />
-    <string id="LSetWheelHelp" text="Q / E: cambiar de atuendo    Esc: cerrar" />
-    <string id="LSetWheelHelpMany" text="Rueda del ratón: cambiar de héroe    Q / E: cambiar de atuendo    Esc: cerrar" />
     <string id="LSetWheelEmpty" text="Vacío. Elige este set en el inventario y equipa lo que quieras guardar en él." />
     <string id="LSetWheelAllWorn" text="Todos lo llevan puesto." />
     <string id="LSetSwitched" text="{HERO} - {OUTFIT}: set {SET} equipado." />
     <string id="LSetSwitchedMany" text="{OUTFIT}: {COUNT} héroes han cambiado al set {SET}." />
-    <string id="LSetWheelHelpBattle" text="El cambio tarda 2 segundos. Se interrumpe si te hieren, atacas o bloqueas.    Esc: cerrar" />
     <string id="LSetChanging" text="Cambiando al set {SET}" />
-    <string id="LSetWheelHelpBattleMany" text="Rueda del ratón: cambiar de héroe    El cambio tarda 2 segundos y una herida lo interrumpe.    Esc: cerrar" />
     <string id="LSetChangingOther" text="{HERO}: cambiando al set {SET}" />
     <string id="LSetChangingMany" text="{COUNT} héroes: cambiando al set {SET}" />
     <string id="LSetInterruptedOther" text="{HERO}: cambio de set interrumpido." />
@@ -60,5 +56,19 @@
     <string id="LSetMcmBattleKeyHint" text="Abre la rueda para cambiar tus sets de equipo y los de tus compañeros en plena batalla. Se usa de la misma forma." />
     <string id="LSetMcmAllowBattle" text="Permitir cambiar de set en batalla" />
     <string id="LSetMcmAllowBattleHint" text="Si se desactiva, tú y tus compañeros lucháis toda la batalla con los sets que lleváis puestos, y la tecla de batalla no hace nada." />
+    <string id="LSetHelpHero" text="Rueda del ratón: cambiar de héroe" />
+    <string id="LSetHelpOutfit" text="Q / E: cambiar de atuendo" />
+    <string id="LSetHelpTime" text="El cambio tarda {SECONDS} s" />
+    <string id="LSetHelpInterruptWound" text="Se interrumpe si te hieren, atacas o bloqueas" />
+    <string id="LSetHelpInterrupt" text="Se interrumpe si atacas o bloqueas" />
+    <string id="LSetHelpClose" text="Esc: cerrar" />
+    <string id="LSetMcmCompanions" text="Incluir a los compañeros" />
+    <string id="LSetMcmCompanionsHint" text="Si se desactiva, en batalla la rueda solo cambia tus propios sets. En el mapa de campaña sigue incluyendo a tus compañeros." />
+    <string id="LSetMcmSeconds" text="Segundos que tarda el cambio" />
+    <string id="LSetMcmSecondsHint" text="Cuánto se tarda en cambiar de set en batalla. Con 0, el cambio se hace en cuanto el personaje está libre para hacerlo, por ejemplo al caer de un salto." />
+    <string id="LSetMcmWounds" text="Las heridas interrumpen el cambio" />
+    <string id="LSetMcmWoundsHint" text="Si se desactiva, que te hieran no detiene el cambio. Atacar o bloquear sí lo hace." />
+    <string id="LSetMcmSpeed" text="Velocidad de la batalla con la rueda abierta" />
+    <string id="LSetMcmSpeedHint" text="El tiempo se ralentiza hasta esta velocidad mientras eliges. Con 100 %, la batalla sigue como siempre." />
   </strings>
 </base>

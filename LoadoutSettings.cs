@@ -17,6 +17,12 @@ public sealed class LoadoutSettings : AttributeGlobalSettings<LoadoutSettings>
     private const string BattleGroup = "{=LSetMcmBattle}Battle";
     private const InputKey DefaultMapKey = InputKey.X;
     private const InputKey DefaultBattleKey = InputKey.H;
+    private const float DefaultChangeSeconds = 2f;
+    private const float MaxChangeSeconds = 10f;
+
+    // The same as the game's own weapon wheel.
+    private const int DefaultWheelSpeed = 25;
+    private const int MinWheelSpeed = 10;
 
     public override string Id => "LoadoutSets";
 
@@ -41,11 +47,42 @@ public sealed class LoadoutSettings : AttributeGlobalSettings<LoadoutSettings>
     [SettingPropertyGroup(BattleGroup, GroupOrder = 1)]
     public bool AllowInBattle { get; set; } = true;
 
+    [SettingPropertyBool("{=LSetMcmCompanions}Include companions", Order = 1, RequireRestart = false,
+        HintText = "{=LSetMcmCompanionsHint}If disabled, the wheel changes only your own sets in battle. On the campaign map it still includes your companions.")]
+    [SettingPropertyGroup(BattleGroup, GroupOrder = 1)]
+    public bool IncludeCompanionsInBattle { get; set; } = true;
+
+    [SettingPropertyFloatingInteger("{=LSetMcmSeconds}Seconds to change", 0f, MaxChangeSeconds, "0.0", Order = 2, RequireRestart = false,
+        HintText = "{=LSetMcmSecondsHint}How long it takes to change sets in battle. With 0, the change is made as soon as the character is free to do it, for example after landing from a jump.")]
+    [SettingPropertyGroup(BattleGroup, GroupOrder = 1)]
+    public float SecondsToChange { get; set; } = DefaultChangeSeconds;
+
+    [SettingPropertyBool("{=LSetMcmWounds}Wounds interrupt the change", Order = 3, RequireRestart = false,
+        HintText = "{=LSetMcmWoundsHint}If disabled, being hurt does not stop the change. Attacking or blocking still does.")]
+    [SettingPropertyGroup(BattleGroup, GroupOrder = 1)]
+    public bool InterruptOnWound { get; set; } = true;
+
+    [SettingPropertyInteger("{=LSetMcmSpeed}Battle speed while the wheel is open", MinWheelSpeed, 100, "0'%'", Order = 4, RequireRestart = false,
+        HintText = "{=LSetMcmSpeedHint}Time slows down to this speed while you choose. With 100%, the battle goes on as usual.")]
+    [SettingPropertyGroup(BattleGroup, GroupOrder = 1)]
+    public int WheelSpeed { get; set; } = DefaultWheelSpeed;
+
     internal static InputKey MapKey => GetKey(Instance?.MapWheelKey, DefaultMapKey);
 
     internal static InputKey BattleKey => GetKey(Instance?.BattleWheelKey, DefaultBattleKey);
 
     internal static bool IsBattleAllowed => Instance?.AllowInBattle ?? true;
+
+    internal static bool AreCompanionsIncluded => Instance?.IncludeCompanionsInBattle ?? true;
+
+    /// <summary>In tenths, as it is displayed: the slider stops anywhere in between.</summary>
+    internal static float ChangeSeconds =>
+        (float)Math.Round(Math.Max(0f, Math.Min(MaxChangeSeconds, Instance?.SecondsToChange ?? DefaultChangeSeconds)), 1);
+
+    internal static bool DoWoundsInterrupt => Instance?.InterruptOnWound ?? true;
+
+    /// <summary>From 0.1 to 1, which is the normal speed.</summary>
+    internal static float BattleSpeed => Math.Max(MinWheelSpeed, Math.Min(100, Instance?.WheelSpeed ?? DefaultWheelSpeed)) / 100f;
 
     private static InputKey GetKey(Dropdown<KeyChoice> choices, InputKey defaultKey) =>
         choices != null && choices.SelectedIndex >= 0 && choices.SelectedIndex < choices.Count ? choices[choices.SelectedIndex].Key : defaultKey;

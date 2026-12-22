@@ -27,8 +27,6 @@ public sealed class BattleLoadoutView : MissionView
     private const float HoldSeconds = 0.25f;
     private const float ScrollPauseSeconds = 0.1f;
 
-    // The same as the game's own weapon wheel.
-    private const float SlowMotion = 0.25f;
     private const int SlowMotionId = 7432;
 
     private readonly LoadoutRegistry _registry;
@@ -247,8 +245,12 @@ public sealed class BattleLoadoutView : MissionView
         _wheelLayer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.Mouse);
         MissionScreen.AddLayer(_wheelLayer);
         MissionScreen.RegisterRadialMenuObject(this);
-        Mission.AddTimeSpeedRequest(new Mission.TimeSpeedRequest(SlowMotion, SlowMotionId));
-        _isTimeSlowed = true;
+        float speed = LoadoutSettings.BattleSpeed;
+        if (speed < 1f)
+        {
+            Mission.AddTimeSpeedRequest(new Mission.TimeSpeedRequest(speed, SlowMotionId));
+            _isTimeSlowed = true;
+        }
     }
 
     private void CloseWheel()
@@ -275,6 +277,11 @@ public sealed class BattleLoadoutView : MissionView
     private List<(Hero Hero, Agent Agent, EquipmentType Outfit)> GetCompanions()
     {
         var companions = new List<(Hero, Agent, EquipmentType)>();
+        if (!LoadoutSettings.AreCompanionsIncluded)
+        {
+            return companions;
+        }
+
         foreach (Agent agent in Mission.Agents)
         {
             Hero hero = (agent.Character as CharacterObject)?.HeroObject;

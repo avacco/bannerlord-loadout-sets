@@ -159,22 +159,33 @@ public sealed class LoadoutWheelVM : ViewModel
         }
 
         HasManyTargets = _targets.Count > 1;
-        HelpText = GetHelpText().ToString();
+        HelpText = GetHelpText();
         Refresh();
     }
 
-    private TextObject GetHelpText()
+    private string GetHelpText()
     {
-        if (!CanChangeOutfit)
+        var parts = new List<TextObject>();
+        if (HasManyTargets)
         {
-            return HasManyTargets
-                ? new TextObject("{=LSetWheelHelpBattleMany}Mouse wheel: change hero    Changing takes 2 seconds and a wound interrupts it.    Esc: close")
-                : new TextObject("{=LSetWheelHelpBattle}Changing takes 2 seconds. Being hurt, attacking or blocking interrupts it.    Esc: close");
+            parts.Add(new TextObject("{=LSetHelpHero}Mouse wheel: change hero"));
         }
 
-        return HasManyTargets
-            ? new TextObject("{=LSetWheelHelpMany}Mouse wheel: change hero    Q / E: change outfit    Esc: close")
-            : new TextObject("{=LSetWheelHelp}Q / E: change outfit    Esc: close");
+        if (CanChangeOutfit)
+        {
+            parts.Add(new TextObject("{=LSetHelpOutfit}Q / E: change outfit"));
+        }
+        else if (LoadoutSettings.ChangeSeconds > 0f)
+        {
+            parts.Add(new TextObject("{=LSetHelpTime}Changing takes {SECONDS} s")
+                .SetTextVariable("SECONDS", LoadoutSettings.ChangeSeconds.ToString("0.#")));
+            parts.Add(LoadoutSettings.DoWoundsInterrupt
+                ? new TextObject("{=LSetHelpInterruptWound}Being hurt, attacking or blocking interrupts it")
+                : new TextObject("{=LSetHelpInterrupt}Attacking or blocking interrupts it"));
+        }
+
+        parts.Add(new TextObject("{=LSetHelpClose}Esc: close"));
+        return string.Join("    ", parts);
     }
 
     /// <summary>The wheel stays open, for changing more than one hero or outfit.</summary>

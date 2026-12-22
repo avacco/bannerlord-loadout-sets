@@ -13,13 +13,11 @@ using EquipmentType = TaleWorlds.Core.Equipment.EquipmentType;
 namespace LoadoutSets;
 
 /// <summary>
-/// The changes of set under way in a battle. Each takes a couple of seconds, during which the character
-/// does not attack, and a wound interrupts it.
+/// The changes of set under way in a battle. Each takes some time, during which the character does not
+/// attack, and a wound may interrupt it.
 /// </summary>
 internal sealed class BattleOrders
 {
-    private const float ChangeSeconds = 2f;
-
     // How long to wait after that for the character to finish a jump, a reload or the like.
     private const float MaxWaitSeconds = 3f;
 
@@ -57,16 +55,24 @@ internal sealed class BattleOrders
             }
         }
 
-        var started = new Order(target.Outfit, index, target.GetSetName(heroes, index));
+        var started = new Order(target.Outfit, index, target.GetSetName(heroes, index), LoadoutSettings.ChangeSeconds);
         started.Members.AddRange(heroes.Select(hero => new Member(hero, agents[hero])));
         started.Bar = new LoadoutChangeVM(GetText(heroes, started.SetName).ToString());
         started.Members.ForEach(HoldAttack);
         _orders.Add(started);
-        Bars.Add(started.Bar);
+        if (started.Duration > 0f)
+        {
+            Bars.Add(started.Bar);
+        }
     }
 
     public void OnHurt(Agent agent)
     {
+        if (!LoadoutSettings.DoWoundsInterrupt)
+        {
+            return;
+        }
+
         // Only noted: the game is still resolving the blow.
         foreach (Order order in _orders)
         {
@@ -89,7 +95,7 @@ internal sealed class BattleOrders
         foreach (Order order in _orders.ToList())
         {
             order.Seconds += dt;
-            order.Bar.Progress = Math.Min(100, (int)(order.Seconds / ChangeSeconds * 100f));
+            order.Bar.Progress = order.Seconds < order.Duration ? (int)(order.Seconds / order.Duration * 100f) : 100;
             foreach (Member member in order.Members.ToList())
             {
                 if (!member.Agent.IsActive())
@@ -100,14 +106,14 @@ internal sealed class BattleOrders
                 {
                     Interrupt(order, member);
                 }
-                else if (order.Seconds >= ChangeSeconds && canDress)
+                else if (order.Seconds >= order.Duration && canDress)
                 {
                     if (!IsBusy(member.Agent))
                     {
                         canDress = false;
                         Dress(order, member);
                     }
-                    else if (order.Seconds > ChangeSeconds + MaxWaitSeconds)
+                    else if (order.Seconds > order.Duration + MaxWaitSeconds)
                     {
                         Interrupt(order, member);
                     }
@@ -265,11 +271,12 @@ internal sealed class BattleOrders
 
     private sealed class Order
     {
-        public Order(EquipmentType outfit, int index, string setName)
+        public Order(EquipmentType outfit, int index, string setName, float duration)
         {
             Outfit = outfit;
             Index = index;
             SetName = setName;
+            Duration = duration;
         }
 
         public EquipmentType Outfit { get; }
@@ -277,6 +284,9 @@ internal sealed class BattleOrders
         public int Index { get; }
 
         public string SetName { get; }
+
+        /// <summary>In seconds. Kept from the start, in case the setting is changed meanwhile.</summary>
+        public float Duration { get; }
 
         public LoadoutChangeVM Bar { get; set; }
 
