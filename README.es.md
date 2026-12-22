@@ -15,6 +15,7 @@ Un mod para la campaña de un jugador de Mount & Blade II: Bannerlord.
 - **De 1 a 6 sets por héroe**, para ti y tus compañeros. Todos empiezan con tres.
 - **Sets distintos para cada atuendo**: batalla, civil y sigilo.
 - **Una rueda para cambiar de set** en el mapa de campaña y en batalla, para un héroe o para todos a la vez.
+- **Todo lo que lleva un héroe**: armas, armadura, caballo, arreos y estandarte.
 - **Huecos fijos**: ponle el candado a un hueco y su objeto seguirá puesto con todos los sets. Por ejemplo, la misma armadura con espada y escudo o con arco.
 - **Nombres** para tus sets, de hasta 20 caracteres.
 - **Opciones de batalla**: cuánto tarda el cambio, qué lo interrumpe y si incluye a los compañeros.
@@ -72,7 +73,7 @@ Pulsa **H** para abrir la rueda. El tiempo se ralentiza mientras eliges.
 
 - El cambio tarda 2 segundos. Se interrumpe si te hieren, atacas o bloqueas. Los compañeros no atacan mientras se cambian.
 - Cada set recuerda sus flechas, sus armas arrojadizas y los daños de su escudo, así que cambiar de uno a otro no los repone.
-- Los caballos y los estandartes no cambian en batalla.
+- Tu caballo y tu estandarte no cambian durante la batalla. Los del nuevo set se usan a partir de la siguiente.
 - Solo puedes usar sets del atuendo que llevas puesto; por ejemplo, los de sigilo si entras a escondidas en una guarida.
 - No está disponible si no llevas tu propio equipo, como en los torneos.
 

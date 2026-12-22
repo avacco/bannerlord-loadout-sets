@@ -15,6 +15,7 @@ A mod for the single-player campaign of Mount & Blade II: Bannerlord.
 - **1 to 6 sets per hero**, for you and your companions. Everyone starts with three.
 - **Separate sets for each outfit**: battle, civilian and stealth.
 - **A wheel for switching** on the campaign map and in battle, for one hero or for everyone at once.
+- **Everything a hero wears**: weapons, armour, horse, harness and banner.
 - **Fixed slots**: lock a slot and its item stays on with every set. For example, the same armour with a sword and shield or with a bow.
 - **Names** for your sets, up to 20 characters.
 - **Battle settings**: how long a change takes, what interrupts it and whether companions are included.
@@ -72,7 +73,7 @@ Press **H** to open the wheel. Time slows down while you choose.
 
 - Changing takes 2 seconds. Being hurt, attacking or blocking interrupts it. Companions do not attack while they change.
 - Each set remembers its arrows, thrown weapons and shield damage, so switching back and forth does not restore them.
-- Horses and banners do not change in battle.
+- Your horse and banner do not change during the battle. Those of the new set are used from the next one.
 - You can only use sets of the outfit you are wearing, such as stealth sets in a hideout entered by stealth.
 - It is not available when you are not wearing your own gear, as in tournaments.
 

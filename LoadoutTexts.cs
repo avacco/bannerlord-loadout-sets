@@ -48,7 +48,7 @@ internal static class LoadoutTexts
         Equipment stored = storage.Sets[index];
         var lines = new List<string>();
         var asideLines = new List<string>();
-        foreach (EquipmentIndex slot in LoadoutStorage.Slots)
+        foreach (EquipmentIndex slot in storage.Slots)
         {
             bool isFixed = storage.IsFixed(slot);
             EquipmentElement item = (isFixed || index == storage.ActiveIndex ? worn?[slot] : stored[slot]) ?? default;

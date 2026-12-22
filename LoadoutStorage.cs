@@ -75,27 +75,17 @@ internal sealed class LoadoutStorage
 
     public int StoredItemCount => _sets.Sum(CountItems);
 
-    /// <summary>
-    /// Every slot except the banner. Banners can be quest items and belong to the
-    /// character rather than to a fighting style, so they stay put.
-    /// </summary>
-    public static IEnumerable<EquipmentIndex> Slots
-    {
-        get
-        {
-            for (int i = 0; i < Equipment.EquipmentSlotLength; i++)
-            {
-                if (i != (int)EquipmentIndex.ExtraWeaponSlot)
-                {
-                    yield return (EquipmentIndex)i;
-                }
-            }
-        }
-    }
+    /// <summary>The slots that belong to these sets.</summary>
+    public IEnumerable<EquipmentIndex> Slots => GetSlots(Outfit);
 
-    public static bool HasItems(Equipment set) => CountItems(set) > 0;
+    /// <summary>Every slot, but the banner's only with the battle outfit: the game does not show it with the others.</summary>
+    public static IEnumerable<EquipmentIndex> GetSlots(EquipmentType outfit) =>
+        Enumerable.Range(0, Equipment.EquipmentSlotLength).Select(i => (EquipmentIndex)i)
+            .Where(slot => slot != EquipmentIndex.ExtraWeaponSlot || outfit == EquipmentType.Battle);
 
-    public static int CountItems(Equipment set) => Slots.Count(slot => !set[slot].IsEmpty);
+    public bool HasItems(Equipment set) => CountItems(set) > 0;
+
+    public int CountItems(Equipment set) => Slots.Count(slot => !set[slot].IsEmpty);
 
     public static bool IsValidName(string name) =>
         name == null || (name.Trim().Length <= MaxNameLength && name.IndexOfAny(ForbiddenNameChars) < 0);
@@ -239,7 +229,8 @@ internal sealed class LoadoutStorage
                 }
                 else if (element.ItemModifier != null && !element.ItemModifier.IsReady)
                 {
-                    set[slot] = new EquipmentElement(element.Item);
+                    // Only the modifier is dropped: a quest item is still one.
+                    set[slot] = new EquipmentElement(element.Item, isQuestItem: element.IsQuestItem);
                 }
             }
         }

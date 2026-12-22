@@ -41,7 +41,8 @@ public sealed class LoadoutSetsVM : ViewModel
             (EquipmentIndex.Head, 0), (EquipmentIndex.Cape, 100), (EquipmentIndex.Body, 200), (EquipmentIndex.Gloves, 300),
             (EquipmentIndex.Leg, 400), (EquipmentIndex.Horse, 550), (EquipmentIndex.HorseHarness, 650));
         _rightSlots = CreateSlots(
-            (EquipmentIndex.Weapon0, 0), (EquipmentIndex.Weapon1, 100), (EquipmentIndex.Weapon2, 200), (EquipmentIndex.Weapon3, 300));
+            (EquipmentIndex.Weapon0, 0), (EquipmentIndex.Weapon1, 100), (EquipmentIndex.Weapon2, 200), (EquipmentIndex.Weapon3, 300),
+            (EquipmentIndex.ExtraWeaponSlot, 550));
 
         _returnAllText = new TextObject("{=LSetReturn}Unload").ToString();
         _returnAllHint = new BasicTooltipViewModel(() => new TextObject(
@@ -205,7 +206,7 @@ public sealed class LoadoutSetsVM : ViewModel
         Hero hero = _hero;
         EquipmentType outfit = _outfit;
         LoadoutStorage storage = _session.Registry.Get(hero, outfit);
-        int count = LoadoutStorage.CountItems(storage.Sets[index]);
+        int count = storage.CountItems(storage.Sets[index]);
         TextObject delete = count > 0
             ? new TextObject("{=LSetDeleteGear}Delete the set and move its gear ({COUNT} items) to your inventory").SetTextVariable("COUNT", count)
             : new TextObject("{=LSetDelete}Delete the set");
@@ -300,9 +301,9 @@ public sealed class LoadoutSetsVM : ViewModel
             {
                 slot.IsFixed = storage.IsFixed(slot.Slot);
 
-                // The game hides these two with the stealth outfit.
-                slot.IsVisible = _outfit != EquipmentType.Stealth
-                    || (slot.Slot != EquipmentIndex.Horse && slot.Slot != EquipmentIndex.HorseHarness);
+                // The game also hides the horse and its harness with the stealth outfit.
+                slot.IsVisible = storage.Slots.Contains(slot.Slot) && (_outfit != EquipmentType.Stealth
+                    || (slot.Slot != EquipmentIndex.Horse && slot.Slot != EquipmentIndex.HorseHarness));
             }
         }
 

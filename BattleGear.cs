@@ -13,8 +13,9 @@ namespace LoadoutSets;
 /// </summary>
 internal sealed class BattleGear
 {
-    // These stay as they entered the battle: the banner is never part of a set, and the horse is a
-    // separate creature in the field, already with its rider or left somewhere.
+    // These stay as they entered the battle: the game takes the hero's banner on arrival, to give it to
+    // the formation they lead, and the horse is a separate creature in the field, already with its rider
+    // or left somewhere.
     private static readonly EquipmentIndex[] UnchangeableSlots =
         { EquipmentIndex.ExtraWeaponSlot, EquipmentIndex.Horse, EquipmentIndex.HorseHarness };
 
@@ -36,7 +37,7 @@ internal sealed class BattleGear
         foreach (EquipmentType outfit in order)
         {
             Equipment gear = Outfits.GetGear(hero, outfit);
-            if (gear != null && worn != null && LoadoutStorage.Slots.Except(UnchangeableSlots).All(slot => IsSame(gear[slot], worn[slot])))
+            if (gear != null && worn != null && LoadoutStorage.GetSlots(outfit).Except(UnchangeableSlots).All(slot => IsSame(gear[slot], worn[slot])))
             {
                 return outfit;
             }
