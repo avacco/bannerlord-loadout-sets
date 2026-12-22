@@ -14,6 +14,9 @@ public sealed class LoadoutWheelVM : ViewModel
     private readonly Action _close;
     private readonly List<LoadoutOutfitVM> _outfits;
 
+    // More than three sets need a wider circle. Decided once, so that nothing jumps when changing hero.
+    private readonly bool _isLarge;
+
     private List<LoadoutTarget> _targets;
     private int _targetIndex;
     private LoadoutWheelItemVM _hovered;
@@ -33,13 +36,10 @@ public sealed class LoadoutWheelVM : ViewModel
         _getTargets = getTargets;
         _apply = apply;
         _close = close;
-        for (int i = 0; i < LoadoutStorage.SetCount; i++)
-        {
-            _items.Add(new LoadoutWheelItemVM(i, Select, SetHovered));
-        }
-
         _outfits = Outfits.All.Select(outfit => new LoadoutOutfitVM(outfit, ShowOutfit)).ToList();
 
+        _isLarge = (onlyOutfit == null ? Outfits.All : new[] { onlyOutfit.Value })
+            .SelectMany(getTargets).Any(target => target.SetCount > LoadoutStorage.DefaultSetCount);
         ShowOutfit(onlyOutfit ?? EquipmentType.Battle);
     }
 
@@ -54,6 +54,18 @@ public sealed class LoadoutWheelVM : ViewModel
 
     [DataSourceProperty]
     public bool CanChangeOutfit { get; }
+
+    [DataSourceProperty]
+    public float BackgroundSize => _isLarge ? 800f : 640f;
+
+    [DataSourceProperty]
+    public float TabsOffset => _isLarge ? -325f : -270f;
+
+    [DataSourceProperty]
+    public float HelpOffset => _isLarge ? 325f : 265f;
+
+    [DataSourceProperty]
+    public float DetailOffset => _isLarge ? 480f : 420f;
 
     // One property per tab, not a list: each has its own shape.
     [DataSourceProperty]
@@ -167,6 +179,11 @@ public sealed class LoadoutWheelVM : ViewModel
 
     internal void Select(int index)
     {
+        if (index >= _items.Count)
+        {
+            return;
+        }
+
         if (Target.GetHeroesToSwitch(index).Count > 0)
         {
             _apply(Target, index);
@@ -206,6 +223,7 @@ public sealed class LoadoutWheelVM : ViewModel
             TargetName += " (" + Outfits.GetName(Target.Outfit) + ")";
         }
 
+        RefreshItemCount();
         foreach (LoadoutWheelItemVM item in _items)
         {
             item.Name = Target.GetName(item.Index);
@@ -214,6 +232,34 @@ public sealed class LoadoutWheelVM : ViewModel
         }
 
         RefreshDetail();
+    }
+
+    private void RefreshItemCount()
+    {
+        int count = Target.SetCount;
+        while (_items.Count < count)
+        {
+            _items.Add(new LoadoutWheelItemVM(_items.Count, Select, SetHovered));
+        }
+
+        while (_items.Count > count)
+        {
+            if (_hovered == _items[_items.Count - 1])
+            {
+                _hovered = null;
+            }
+
+            _items.RemoveAt(_items.Count - 1);
+        }
+
+        // Evenly around the circle, clockwise from the top.
+        float distance = _isLarge ? 215f : 160f;
+        foreach (LoadoutWheelItemVM item in _items)
+        {
+            double angle = 2 * Math.PI * item.Index / count;
+            item.OffsetX = (float)(Math.Sin(angle) * distance);
+            item.OffsetY = (float)(-Math.Cos(angle) * distance);
+        }
     }
 
     private void RefreshDetail()
@@ -247,6 +293,8 @@ public sealed class LoadoutWheelItemVM : ViewModel
 
     private string _label;
     private string _name;
+    private float _offsetX;
+    private float _offsetY;
     private bool _isActive;
     private bool _isAvailable;
 
@@ -272,6 +320,20 @@ public sealed class LoadoutWheelItemVM : ViewModel
     {
         get => _name;
         set => SetField(ref _name, value, nameof(Name));
+    }
+
+    [DataSourceProperty]
+    public float OffsetX
+    {
+        get => _offsetX;
+        set => SetField(ref _offsetX, value, nameof(OffsetX));
+    }
+
+    [DataSourceProperty]
+    public float OffsetY
+    {
+        get => _offsetY;
+        set => SetField(ref _offsetY, value, nameof(OffsetY));
     }
 
     [DataSourceProperty]

@@ -105,7 +105,7 @@ public sealed class LoadoutWheelView : MapView
             _scrollPause = ScrollPauseSeconds;
         }
 
-        for (int i = 0; i < LoadoutStorage.SetCount; i++)
+        for (int i = 0; i < LoadoutStorage.MaxSetCount; i++)
         {
             if (IsPressed(input, InputKey.D1 + i))
             {

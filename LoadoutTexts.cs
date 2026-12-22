@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Localization;
@@ -12,7 +11,7 @@ internal static class LoadoutTexts
 {
     public static string GetNumeral(int index)
     {
-        string[] numerals = { "I", "II", "III", "IV", "V" };
+        string[] numerals = { "I", "II", "III", "IV", "V", "VI" };
         return index < numerals.Length ? numerals[index] : (index + 1).ToString();
     }
 
@@ -40,14 +39,43 @@ internal static class LoadoutTexts
         return message.SetTextVariable("OUTFIT", Outfits.GetName(outfit)).SetTextVariable("SET", setName);
     }
 
-    /// <summary>The items of a set, one per line.</summary>
+    /// <summary>
+    /// What the hero wears with a set, one item per line, and then what the set had in slots that are now fixed.
+    /// </summary>
     public static string GetSetContents(Hero hero, LoadoutStorage storage, int index)
     {
-        Equipment gear = index == storage.ActiveIndex ? Outfits.GetGear(hero, storage.Outfit) : storage.Sets[index];
-        string[] names = LoadoutStorage.Slots
-            .Where(slot => gear != null && !gear[slot].IsEmpty)
-            .Select(slot => gear[slot].GetModifiedItemName().ToString())
-            .ToArray();
-        return names.Length > 0 ? string.Join("\n", names) : new TextObject("{=LSetEmpty}Empty").ToString();
+        Equipment worn = Outfits.GetGear(hero, storage.Outfit);
+        Equipment stored = storage.Sets[index];
+        var lines = new List<string>();
+        var asideLines = new List<string>();
+        foreach (EquipmentIndex slot in LoadoutStorage.Slots)
+        {
+            bool isFixed = storage.IsFixed(slot);
+            EquipmentElement item = (isFixed || index == storage.ActiveIndex ? worn?[slot] : stored[slot]) ?? default;
+            if (!item.IsEmpty)
+            {
+                string name = item.GetModifiedItemName().ToString();
+                lines.Add(isFixed ? new TextObject("{=LSetFixedItem}{ITEM} (fixed)").SetTextVariable("ITEM", name).ToString() : name);
+            }
+
+            if (isFixed && !stored[slot].IsEmpty)
+            {
+                asideLines.Add(stored[slot].GetModifiedItemName().ToString());
+            }
+        }
+
+        if (lines.Count == 0)
+        {
+            lines.Add(new TextObject("{=LSetEmpty}Empty").ToString());
+        }
+
+        if (asideLines.Count > 0)
+        {
+            lines.Add(string.Empty);
+            lines.Add(new TextObject("{=LSetAside}Set aside while the slot is fixed:").ToString());
+            lines.AddRange(asideLines);
+        }
+
+        return string.Join("\n", lines);
     }
 }

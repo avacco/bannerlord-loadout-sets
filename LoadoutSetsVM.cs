@@ -17,7 +17,12 @@ public sealed class LoadoutSetsVM : ViewModel
     private readonly InventorySession _session;
     private readonly SPInventoryVM _inventory;
 
+    // Comes after the sets while there is room for more.
+    private readonly LoadoutSetVM _addButton;
+
     private MBBindingList<LoadoutSetVM> _sets = new MBBindingList<LoadoutSetVM>();
+    private MBBindingList<LoadoutSlotVM> _leftSlots;
+    private MBBindingList<LoadoutSlotVM> _rightSlots;
     private BasicTooltipViewModel _returnAllHint;
     private Hero _hero;
     private EquipmentType _outfit;
@@ -29,10 +34,14 @@ public sealed class LoadoutSetsVM : ViewModel
     {
         _session = session;
         _inventory = inventory;
-        for (int i = 0; i < LoadoutStorage.SetCount; i++)
-        {
-            _sets.Add(new LoadoutSetVM(i, SwitchTo, AskForName, GetSetHint));
-        }
+        _addButton = new LoadoutSetVM(-1, "+", _ => AddSet(), null, _ => GetAddHint());
+
+        // Next to the slots of the game's screen, whose places are in its Inventory.xml.
+        _leftSlots = CreateSlots(
+            (EquipmentIndex.Head, 0), (EquipmentIndex.Cape, 100), (EquipmentIndex.Body, 200), (EquipmentIndex.Gloves, 300),
+            (EquipmentIndex.Leg, 400), (EquipmentIndex.Horse, 550), (EquipmentIndex.HorseHarness, 650));
+        _rightSlots = CreateSlots(
+            (EquipmentIndex.Weapon0, 0), (EquipmentIndex.Weapon1, 100), (EquipmentIndex.Weapon2, 200), (EquipmentIndex.Weapon3, 300));
 
         _returnAllText = new TextObject("{=LSetReturn}Unload").ToString();
         _returnAllHint = new BasicTooltipViewModel(() => new TextObject(
@@ -47,6 +56,20 @@ public sealed class LoadoutSetsVM : ViewModel
     {
         get => _sets;
         set => SetField(ref _sets, value, nameof(Sets));
+    }
+
+    [DataSourceProperty]
+    public MBBindingList<LoadoutSlotVM> LeftSlots
+    {
+        get => _leftSlots;
+        set => SetField(ref _leftSlots, value, nameof(LeftSlots));
+    }
+
+    [DataSourceProperty]
+    public MBBindingList<LoadoutSlotVM> RightSlots
+    {
+        get => _rightSlots;
+        set => SetField(ref _rightSlots, value, nameof(RightSlots));
     }
 
     [DataSourceProperty]
@@ -156,7 +179,7 @@ public sealed class LoadoutSetsVM : ViewModel
             return;
         }
 
-        if (!LoadoutStorage.HasItems(Outfits.GetGear(_hero, _outfit)))
+        if (!_session.Registry.Get(_hero, _outfit).HasChangingItems(Outfits.GetGear(_hero, _outfit)))
         {
             var message = new TextObject("{=LSetEmptySwitch}Set {SET} is empty. Equip the gear you want to keep in it.");
             message.SetTextVariable("SET", LoadoutTexts.GetNumeral(index));
@@ -164,15 +187,61 @@ public sealed class LoadoutSetsVM : ViewModel
         }
     }
 
-    private void AskForName(int index)
+    private void AddSet()
+    {
+        if (_hero != null)
+        {
+            _session.Add(_hero, _outfit);
+        }
+    }
+
+    private void ShowMenu(int index)
     {
         if (_hero == null)
         {
             return;
         }
 
-        LoadoutStorage storage = _session.Registry.Get(_hero, _outfit);
+        Hero hero = _hero;
+        EquipmentType outfit = _outfit;
+        LoadoutStorage storage = _session.Registry.Get(hero, outfit);
+        int count = LoadoutStorage.CountItems(storage.Sets[index]);
+        TextObject delete = count > 0
+            ? new TextObject("{=LSetDeleteGear}Delete the set and move its gear ({COUNT} items) to your inventory").SetTextVariable("COUNT", count)
+            : new TextObject("{=LSetDelete}Delete the set");
+        TextObject deleteHint = storage.CanRemove(index)
+            ? new TextObject("{=LSetDeleteHint}It is undone if you cancel or reset the inventory.")
+            : new TextObject("{=LSetDeleteWorn}The set being worn cannot be deleted. Change to another one first.");
+        var options = new List<InquiryElement>
+        {
+            new InquiryElement(false, new TextObject("{=LSetRename}Change the name").ToString(), null),
+            new InquiryElement(true, delete.ToString(), null, storage.CanRemove(index), deleteHint.ToString()),
+        };
+        MBInformationManager.ShowMultiSelectionInquiry(new MultiSelectionInquiryData(
+            LoadoutTexts.GetSetTitle(LoadoutTexts.GetSetName(storage, index), index == storage.ActiveIndex),
+            string.Empty,
+            options,
+            isExitShown: true,
+            minSelectableOptionCount: 1,
+            maxSelectableOptionCount: 1,
+            GameTexts.FindText("str_done").ToString(),
+            GameTexts.FindText("str_cancel").ToString(),
+            selected =>
+            {
+                if ((bool)selected[0].Identifier)
+                {
+                    _session.Remove(hero, outfit, index, _inventory);
+                }
+                else
+                {
+                    AskForName(storage, index);
+                }
+            },
+            null));
+    }
 
+    private static void AskForName(LoadoutStorage storage, int index)
+    {
         var title = new TextObject("{=LSetRenameTitle}Name of set {SET}");
         title.SetTextVariable("SET", LoadoutTexts.GetNumeral(index));
         var text = new TextObject("{=LSetRenameText}Up to {COUNT} characters, without braces or angle brackets. Leave it blank to remove the name.");
@@ -190,19 +259,82 @@ public sealed class LoadoutSetsVM : ViewModel
             defaultInputText: storage.Names[index]));
     }
 
+    private void ToggleFixed(EquipmentIndex slot)
+    {
+        if (_hero == null)
+        {
+            return;
+        }
+
+        foreach (EquipmentElement item in _session.ToggleFixed(_hero, _outfit, slot, _inventory))
+        {
+            var message = new TextObject("{=LSetReleased}{ITEM}, which this set had set aside, is back in your inventory.");
+            message.SetTextVariable("ITEM", item.GetModifiedItemName());
+            MBInformationManager.AddQuickInformation(message);
+        }
+    }
+
+    private MBBindingList<LoadoutSlotVM> CreateSlots(params (EquipmentIndex Slot, float Top)[] slots)
+    {
+        var list = new MBBindingList<LoadoutSlotVM>();
+        foreach ((EquipmentIndex slot, float top) in slots)
+        {
+            list.Add(new LoadoutSlotVM(slot, top, ToggleFixed));
+        }
+
+        return list;
+    }
+
     private void RefreshSets()
     {
         if (_hero != null)
         {
-            int activeIndex = _session.Registry.Get(_hero, _outfit).ActiveIndex;
-            for (int i = 0; i < _sets.Count; i++)
+            LoadoutStorage storage = _session.Registry.Get(_hero, _outfit);
+            RefreshSetCount(storage);
+            for (int i = 0; i < storage.Sets.Count; i++)
             {
-                _sets[i].IsActive = i == activeIndex;
+                _sets[i].IsActive = i == storage.ActiveIndex;
+            }
+
+            foreach (LoadoutSlotVM slot in _leftSlots.Concat(_rightSlots))
+            {
+                slot.IsFixed = storage.IsFixed(slot.Slot);
+
+                // The game hides these two with the stealth outfit.
+                slot.IsVisible = _outfit != EquipmentType.Stealth
+                    || (slot.Slot != EquipmentIndex.Horse && slot.Slot != EquipmentIndex.HorseHarness);
             }
         }
 
         CanReturnAll = _session.Registry.HasStoredItems;
     }
+
+    private void RefreshSetCount(LoadoutStorage storage)
+    {
+        int count = _sets.Count(set => set != _addButton);
+        for (; count > storage.Sets.Count; count--)
+        {
+            _sets.RemoveAt(count - 1);
+        }
+
+        for (; count < storage.Sets.Count; count++)
+        {
+            _sets.Insert(count, new LoadoutSetVM(count, LoadoutTexts.GetNumeral(count), SwitchTo, ShowMenu, GetSetHint));
+        }
+
+        if (storage.CanAdd && !_sets.Contains(_addButton))
+        {
+            _sets.Add(_addButton);
+        }
+        else if (!storage.CanAdd && _sets.Remove(_addButton))
+        {
+            // It was under the cursor, and nothing else would take its hint away.
+            _addButton.Hint.ExecuteEndHint();
+        }
+    }
+
+    private static string GetAddHint() =>
+        new TextObject("{=LSetAddHint}Add a set. There can be up to {COUNT}.").SetTextVariable("COUNT", LoadoutStorage.MaxSetCount).ToString();
 
     private string GetSetHint(int index)
     {
@@ -214,7 +346,7 @@ public sealed class LoadoutSetsVM : ViewModel
         LoadoutStorage storage = _session.Registry.Get(_hero, _outfit);
         return LoadoutTexts.GetSetTitle(LoadoutTexts.GetSetName(storage, index), index == storage.ActiveIndex)
             + "\n" + LoadoutTexts.GetSetContents(_hero, storage, index)
-            + "\n\n" + new TextObject("{=LSetRenameHint}Right click: rename");
+            + "\n\n" + new TextObject("{=LSetMenuHint}Right click: rename or delete");
     }
 }
 
@@ -222,18 +354,18 @@ public sealed class LoadoutSetVM : ViewModel
 {
     private readonly int _index;
     private readonly Action<int> _select;
-    private readonly Action<int> _rename;
+    private readonly Action<int> _showMenu;
 
     private BasicTooltipViewModel _hint;
     private string _label;
     private bool _isActive;
 
-    internal LoadoutSetVM(int index, Action<int> select, Action<int> rename, Func<int, string> getHint)
+    internal LoadoutSetVM(int index, string label, Action<int> select, Action<int> showMenu, Func<int, string> getHint)
     {
         _index = index;
         _select = select;
-        _rename = rename;
-        _label = LoadoutTexts.GetNumeral(index);
+        _showMenu = showMenu;
+        _label = label;
         _hint = new BasicTooltipViewModel(() => getHint(index));
     }
 
@@ -258,7 +390,59 @@ public sealed class LoadoutSetVM : ViewModel
         set => SetField(ref _isActive, value, nameof(IsActive));
     }
 
+    /// <summary>One of UIContext.MouseCursors: the one that announces a right click, for the buttons that have one.</summary>
+    [DataSourceProperty]
+    public string CursorState => _showMenu != null ? "RightClickLink" : "Default";
+
     public void ExecuteSelect() => _select(_index);
 
-    public void ExecuteRename() => _rename(_index);
+    public void ExecuteShowMenu() => _showMenu?.Invoke(_index);
+}
+
+/// <summary>The padlock on one equipment slot.</summary>
+public sealed class LoadoutSlotVM : ViewModel
+{
+    private readonly Action<EquipmentIndex> _toggle;
+
+    private BasicTooltipViewModel _hint;
+    private bool _isFixed;
+    private bool _isVisible = true;
+
+    internal LoadoutSlotVM(EquipmentIndex slot, float top, Action<EquipmentIndex> toggle)
+    {
+        Slot = slot;
+        Top = top;
+        _toggle = toggle;
+        _hint = new BasicTooltipViewModel(() => (IsFixed
+            ? new TextObject("{=LSetFixedHint}Fixed: this slot stays the same with every set of this outfit. Click to let each set have its own again.")
+            : new TextObject("{=LSetFixHint}Click to fix this slot: what you wear in it will stay on when changing sets of this outfit. What other sets have in it is set aside until then.")).ToString());
+    }
+
+    internal EquipmentIndex Slot { get; }
+
+    [DataSourceProperty]
+    public float Top { get; }
+
+    [DataSourceProperty]
+    public BasicTooltipViewModel Hint
+    {
+        get => _hint;
+        set => SetField(ref _hint, value, nameof(Hint));
+    }
+
+    [DataSourceProperty]
+    public bool IsFixed
+    {
+        get => _isFixed;
+        set => SetField(ref _isFixed, value, nameof(IsFixed));
+    }
+
+    [DataSourceProperty]
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set => SetField(ref _isVisible, value, nameof(IsVisible));
+    }
+
+    public void ExecuteToggle() => _toggle(Slot);
 }

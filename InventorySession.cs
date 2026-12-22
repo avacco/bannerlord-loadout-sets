@@ -90,16 +90,48 @@ internal sealed class InventorySession
         return true;
     }
 
+    public void Add(Hero hero, EquipmentType outfit)
+    {
+        if (_registry.Get(hero, outfit).Add())
+        {
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>Deletes a set and moves its gear to the open inventory.</summary>
+    public void Remove(Hero hero, EquipmentType outfit, int index, SPInventoryVM inventory) =>
+        MoveToInventory(roster => _registry.Get(hero, outfit).Remove(index, roster), inventory);
+
+    /// <summary>
+    /// Fixes a slot, so that it no longer changes with the set, or releases it. The result is what
+    /// had to be moved to the open inventory because the active set had it set aside.
+    /// </summary>
+    public List<EquipmentElement> ToggleFixed(Hero hero, EquipmentType outfit, EquipmentIndex slot, SPInventoryVM inventory)
+    {
+        LoadoutStorage storage = _registry.Get(hero, outfit);
+        if (storage.IsFixed(slot))
+        {
+            return MoveToInventory(roster => storage.Release(slot, roster), inventory);
+        }
+
+        storage.Fix(slot);
+        Changed?.Invoke();
+        return new List<EquipmentElement>();
+    }
+
     /// <summary>Moves the stored gear of the given heroes, wherever they are, to the open inventory.</summary>
-    public void Unload(IEnumerable<Hero> heroes, SPInventoryVM inventory)
+    public void Unload(IEnumerable<Hero> heroes, SPInventoryVM inventory) =>
+        MoveToInventory(roster => heroes.SelectMany(hero => _registry.Get(hero).MoveAllTo(roster)).ToList(), inventory);
+
+    private List<EquipmentElement> MoveToInventory(Func<ItemRoster, List<EquipmentElement>> move, SPInventoryVM inventory)
     {
         // The roster on screen is the one the game restores on cancel. It is not always the main party's.
         if (!(_logic.GetElementsInRoster(InventoryLogic.InventorySide.PlayerInventory) is ItemRoster roster))
         {
-            return;
+            return new List<EquipmentElement>();
         }
 
-        List<EquipmentElement> moved = heroes.SelectMany(hero => _registry.Get(hero).MoveAllTo(roster)).ToList();
+        List<EquipmentElement> moved = move(roster);
         if (moved.Count > 0)
         {
             // Report the items as ordinary transfers so filters, sorting and locks are kept.
@@ -114,6 +146,7 @@ internal sealed class InventorySession
         }
 
         Changed?.Invoke();
+        return moved;
     }
 
     /// <summary>The game only restores the gear of heroes in these two parties.</summary>

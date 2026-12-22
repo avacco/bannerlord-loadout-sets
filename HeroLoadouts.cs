@@ -26,7 +26,7 @@ internal sealed class HeroLoadouts
     public bool HasStoredItems => _outfits.Values.Any(storage => storage.HasStoredItems);
 
     /// <summary>Whether there is anything worth saving.</summary>
-    public bool IsInUse => _outfits.Values.Any(storage => storage.IsInUse || storage.HasNames);
+    public bool IsInUse => _outfits.Values.Any(storage => storage.IsChanged);
 
     public int StoredItemCount => _outfits.Values.Sum(storage => storage.StoredItemCount);
 
@@ -40,7 +40,7 @@ internal sealed class HeroLoadouts
     {
         foreach (LoadoutStorage storage in _outfits.Values)
         {
-            storage.CopyNames(source[storage.Outfit].Names);
+            storage.CopyNames(source[storage.Outfit]);
         }
     }
 

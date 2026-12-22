@@ -36,23 +36,29 @@ internal sealed class LoadoutSetsCampaignBehavior : CampaignBehaviorBase
         {
             string key = GetSaveKey(outfit);
             LoadoutStorage current = Registry.Player[outfit];
-            List<Equipment> playerSets = current.Sets;
+            List<Equipment> playerSets = current.Sets.ToList();
             int playerActiveIndex = current.ActiveIndex;
             List<string> playerNames = current.Names.ToList();
+            int playerFixedSlots = current.FixedSlots;
             dataStore.SyncData(key, ref playerSets);
             dataStore.SyncData(key + "ActiveIndex", ref playerActiveIndex);
             dataStore.SyncData(key + "Names", ref playerNames);
-            player.Add(new LoadoutStorage(outfit, playerSets, playerActiveIndex, playerNames));
+            dataStore.SyncData(key + "FixedSlots", ref playerFixedSlots);
+            player.Add(new LoadoutStorage(outfit, playerSets, playerActiveIndex, playerNames, playerFixedSlots));
 
-            // Other heroes: parallel lists, with SetCount consecutive sets and names per hero.
+            // Other heroes: parallel lists. The sets and names of each one are consecutive.
             List<LoadoutStorage> storages = others.Select(entry => entry.Value[outfit]).ToList();
             List<int> activeIndices = storages.Select(storage => storage.ActiveIndex).ToList();
-            List<Equipment> sets = storages.SelectMany(storage => storage.Sets.Take(LoadoutStorage.SetCount)).ToList();
-            List<string> names = storages.SelectMany(storage => storage.Names.Take(LoadoutStorage.SetCount)).ToList();
+            List<Equipment> sets = storages.SelectMany(storage => storage.Sets).ToList();
+            List<string> names = storages.SelectMany(storage => storage.Names).ToList();
+            List<int> counts = storages.Select(storage => storage.Sets.Count).ToList();
+            List<int> fixedSlots = storages.Select(storage => storage.FixedSlots).ToList();
             dataStore.SyncData(key + "HeroActiveIndices", ref activeIndices);
             dataStore.SyncData(key + "HeroSets", ref sets);
             dataStore.SyncData(key + "HeroNames", ref names);
-            otherOutfits.Add(Unpack(outfit, heroes?.Count ?? 0, activeIndices, sets, names));
+            dataStore.SyncData(key + "HeroSetCounts", ref counts);
+            dataStore.SyncData(key + "HeroFixedSlots", ref fixedSlots);
+            otherOutfits.Add(Unpack(outfit, heroes?.Count ?? 0, activeIndices, sets, names, counts, fixedSlots));
         }
 
         if (!dataStore.IsLoading)
@@ -86,20 +92,25 @@ internal sealed class LoadoutSetsCampaignBehavior : CampaignBehaviorBase
         }
     }
 
-    private static List<LoadoutStorage> Unpack(
-        EquipmentType outfit, int heroCount, List<int> activeIndices, List<Equipment> sets, List<string> names)
+    private static List<LoadoutStorage> Unpack(EquipmentType outfit, int heroCount,
+        List<int> activeIndices, List<Equipment> sets, List<string> names, List<int> counts, List<int> fixedSlots)
     {
         var result = new List<LoadoutStorage>();
+        int start = 0;
         for (int i = 0; i < heroCount; i++)
         {
-            result.Add(new LoadoutStorage(outfit,
-                sets?.Skip(i * LoadoutStorage.SetCount).Take(LoadoutStorage.SetCount).ToList(),
-                activeIndices != null && i < activeIndices.Count ? activeIndices[i] : 0,
-                names?.Skip(i * LoadoutStorage.SetCount).Take(LoadoutStorage.SetCount)));
+            // Saves from before v1.9.0 have no counts: every hero had the same number of sets.
+            int count = GetOrDefault(counts, i, LoadoutStorage.DefaultSetCount);
+            result.Add(new LoadoutStorage(outfit, sets?.Skip(start).Take(count), GetOrDefault(activeIndices, i, 0),
+                names?.Skip(start).Take(count), GetOrDefault(fixedSlots, i, 0)));
+            start += count;
         }
 
         return result;
     }
+
+    private static int GetOrDefault(List<int> values, int index, int defaultValue) =>
+        values != null && index < values.Count ? values[index] : defaultValue;
 
     private void OnAfterSessionLaunched(CampaignGameStarter starter)
     {

@@ -25,7 +25,7 @@ internal sealed class LoadoutRegistry
 
     public HeroLoadouts Player { get; private set; }
 
-    /// <summary>Heroes other than the player whose sets have ever been used or named.</summary>
+    /// <summary>Heroes other than the player whose sets have ever been used, named or changed in any way.</summary>
     public IReadOnlyList<KeyValuePair<Hero, HeroLoadouts>> Others =>
         _others.Where(entry => entry.Value.IsInUse).ToList();
 
@@ -78,7 +78,10 @@ internal sealed class LoadoutRegistry
     public LoadoutRegistry Clone() =>
         new LoadoutRegistry(_getPlayer, Player.Clone(), _others.ToDictionary(entry => entry.Key, entry => entry.Value.Clone()));
 
-    /// <summary>Goes back to the snapshot's gear. Names are kept: they are not part of what the game undoes.</summary>
+    /// <summary>
+    /// Goes back to the snapshot's sets, with the gear and fixed slots they had. Only the names given
+    /// since then are kept: they have nothing to do with what the game undoes.
+    /// </summary>
     public void RestoreFrom(LoadoutRegistry snapshot)
     {
         LoadoutRegistry copy = snapshot.Clone();

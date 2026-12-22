@@ -16,7 +16,18 @@
     <string id="LSetActive" text="Set {SET} (equipado)" />
     <string id="LSetInactive" text="Set {SET}" />
     <string id="LSetEmpty" text="Vacío" />
-    <string id="LSetRenameHint" text="Clic derecho: cambiar nombre" />
+    <string id="LSetFixedItem" text="{ITEM} (fijo)" />
+    <string id="LSetAside" text="Apartado mientras el hueco esté fijo:" />
+    <string id="LSetMenuHint" text="Clic derecho: cambiar nombre o eliminar" />
+    <string id="LSetAddHint" text="Añadir un set. Puede haber hasta {COUNT}." />
+    <string id="LSetRename" text="Cambiar el nombre" />
+    <string id="LSetDelete" text="Eliminar el set" />
+    <string id="LSetDeleteGear" text="Eliminar el set y pasar su equipo ({COUNT} objetos) a tu inventario" />
+    <string id="LSetDeleteHint" text="Se deshace si cancelas o restableces el inventario." />
+    <string id="LSetDeleteWorn" text="No se puede eliminar el set que llevas puesto. Cambia antes a otro." />
+    <string id="LSetFixHint" text="Haz clic para fijar este hueco: lo que llevas en él seguirá puesto al cambiar de set en este atuendo. Lo que otros sets tengan en él queda apartado hasta entonces." />
+    <string id="LSetFixedHint" text="Fijo: este hueco es igual en todos los sets de este atuendo. Haz clic para que cada set vuelva a tener el suyo." />
+    <string id="LSetReleased" text="{ITEM}, que este set tenía apartado, ha vuelto a tu inventario." />
     <string id="LSetRenameTitle" text="Nombre del set {SET}" />
     <string id="LSetRenameText" text="Hasta {COUNT} caracteres, sin llaves ni signos de mayor o menor. Déjalo en blanco para quitar el nombre." />
     <string id="LSetBattle" text="Batalla" />

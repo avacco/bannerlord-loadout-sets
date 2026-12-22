@@ -1,0 +1,9 @@
+<Prefab>
+  <Window>
+    <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="24" SuggestedHeight="24" MarginTop="@Top" Brush="LoadoutSets.Lock" IsVisible="@IsVisible" IsSelected="@IsFixed" Command.Click="ExecuteToggle">
+      <Children>
+        <HintWidget DataSource="{Hint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" DoNotAcceptEvents="true" />
+      </Children>
+    </ButtonWidget>
+  </Window>
+</Prefab>

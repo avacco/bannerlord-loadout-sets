@@ -51,13 +51,16 @@ internal sealed class LoadoutTarget
         return targets;
     }
 
+    /// <summary>How many sets to offer. Not everyone may have that many.</summary>
+    public int SetCount => Heroes.Max(hero => _registry.Get(hero, Outfit).Sets.Count);
+
     public bool IsWorn(int index) => Heroes.All(hero => _registry.Get(hero, Outfit).ActiveIndex == index);
 
     /// <summary>Heroes with gear waiting in that set. The rest keep what they wear, so nobody is left undressed.</summary>
     public List<Hero> GetHeroesToSwitch(int index) => Heroes.Where(hero =>
     {
         LoadoutStorage storage = _registry.Get(hero, Outfit);
-        return storage.IsValidIndex(index) && storage.ActiveIndex != index && LoadoutStorage.HasItems(storage.Sets[index])
+        return storage.IsValidIndex(index) && storage.ActiveIndex != index && storage.HasChangingItems(storage.Sets[index])
             && Outfits.GetGear(hero, Outfit) != null;
     }).ToList();
 
@@ -76,7 +79,8 @@ internal sealed class LoadoutTarget
     /// <summary>The name of the set, or empty if it has none or the heroes call it differently.</summary>
     public string GetName(int index)
     {
-        List<string> names = Heroes.Select(hero => _registry.Get(hero, Outfit).Names[index]).Distinct().ToList();
+        List<string> names = Heroes.Select(hero => _registry.Get(hero, Outfit))
+            .Where(storage => storage.IsValidIndex(index)).Select(storage => storage.Names[index]).Distinct().ToList();
         return names.Count == 1 ? names[0] : string.Empty;
     }
 

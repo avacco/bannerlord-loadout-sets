@@ -15,7 +15,7 @@ internal sealed class BattleGear
 {
     // These stay as they entered the battle: the banner is never part of a set, and the horse is a
     // separate creature in the field, already with its rider or left somewhere.
-    private static readonly EquipmentIndex[] FixedSlots =
+    private static readonly EquipmentIndex[] UnchangeableSlots =
         { EquipmentIndex.ExtraWeaponSlot, EquipmentIndex.Horse, EquipmentIndex.HorseHarness };
 
     private readonly Dictionary<(Agent Agent, EquipmentType Outfit, int Set), MissionWeapon[]> _usedWeapons =
@@ -36,7 +36,7 @@ internal sealed class BattleGear
         foreach (EquipmentType outfit in order)
         {
             Equipment gear = Outfits.GetGear(hero, outfit);
-            if (gear != null && worn != null && LoadoutStorage.Slots.Except(FixedSlots).All(slot => IsSame(gear[slot], worn[slot])))
+            if (gear != null && worn != null && LoadoutStorage.Slots.Except(UnchangeableSlots).All(slot => IsSame(gear[slot], worn[slot])))
             {
                 return outfit;
             }
@@ -49,7 +49,7 @@ internal sealed class BattleGear
     public static Equipment Combine(Equipment gear, Equipment worn)
     {
         var combined = new Equipment(gear);
-        foreach (EquipmentIndex slot in FixedSlots)
+        foreach (EquipmentIndex slot in UnchangeableSlots)
         {
             combined[slot] = worn[slot];
         }
@@ -60,7 +60,7 @@ internal sealed class BattleGear
     /// <summary>Switches the hero's set for good, as on the map, and dresses the character in the battle accordingly.</summary>
     public void SwitchTo(Agent agent, LoadoutStorage storage, Equipment gear, int index)
     {
-        MissionWeapon[] current = Enumerable.Range(0, (int)EquipmentIndex.ExtraWeaponSlot).Select(slot => agent.Equipment[slot]).ToArray();
+        MissionWeapon[] current = Enumerable.Range(0, (int)EquipmentIndex.NumAllWeaponSlots).Select(slot => agent.Equipment[slot]).ToArray();
         int previous = storage.ActiveIndex;
         if (!storage.SwitchTo(index, gear))
         {
@@ -69,37 +69,42 @@ internal sealed class BattleGear
 
         _usedWeapons[(agent, storage.Outfit, previous)] = current;
         _usedWeapons.TryGetValue((agent, storage.Outfit, index), out MissionWeapon[] weapons);
-        PutOn(agent, Combine(gear, agent.SpawnEquipment), weapons);
+        PutOn(agent, Combine(gear, agent.SpawnEquipment), GetWeapons(storage, current, weapons));
     }
+
+    /// <summary>
+    /// The weapon to put in each slot, or null for a new one. A slot that does not change with the set keeps
+    /// what it has, with the ammunition left, and stays empty if it was dropped.
+    /// </summary>
+    public static MissionWeapon?[] GetWeapons(LoadoutStorage storage, MissionWeapon[] current, MissionWeapon[] used) =>
+        current.Select((weapon, slot) => slot == (int)EquipmentIndex.ExtraWeaponSlot || storage.IsFixed((EquipmentIndex)slot) ? weapon : used?[slot]).ToArray();
 
     /// <summary>
     /// The same steps as Agent.UpdateSpawnEquipmentAndRefreshVisuals, which the game uses when gear changes
     /// during a mission. That method always hands out new weapons, so it cannot be called directly.
     /// </summary>
-    private static void PutOn(Agent agent, Equipment gear, MissionWeapon[] usedWeapons)
+    private static void PutOn(Agent agent, Equipment gear, MissionWeapon?[] weapons)
     {
         agent.InitializeSpawnEquipment(gear);
         agent.AgentVisuals.ClearVisualComponents(false, false);
         agent.Mission.OnEquipItemsFromSpawnEquipment(agent, Agent.CreationType.FromCharacterObj);
         agent.AgentVisuals.ClearAllWeaponMeshes();
 
-        if (usedWeapons != null)
-        {
-            for (int slot = 0; slot < usedWeapons.Length; slot++)
-            {
-                agent.Equipment[slot] = usedWeapons[slot];
-            }
-        }
-        else
-        {
-            agent.Equipment.FillFrom(gear, agent.Origin?.Banner);
+        agent.Equipment.FillFrom(gear, agent.Origin?.Banner);
 
-            // Extra ammunition and sturdier shields from perks, which the game adds when a character enters.
-            AgentStatCalculateModel model = MissionGameModels.Current.AgentStatCalculateModel;
-            model.InitializeMissionEquipment(agent);
-            if (agent.Mission.IsDeploymentFinished)
+        // Extra ammunition and sturdier shields from perks, which the game adds when a character enters.
+        AgentStatCalculateModel model = MissionGameModels.Current.AgentStatCalculateModel;
+        model.InitializeMissionEquipment(agent);
+        if (agent.Mission.IsDeploymentFinished)
+        {
+            model.InitializeMissionEquipmentAfterDeploymentFinished(agent);
+        }
+
+        for (int slot = 0; slot < weapons.Length; slot++)
+        {
+            if (weapons[slot] is MissionWeapon weapon)
             {
-                model.InitializeMissionEquipmentAfterDeploymentFinished(agent);
+                agent.Equipment[slot] = weapon;
             }
         }
 
