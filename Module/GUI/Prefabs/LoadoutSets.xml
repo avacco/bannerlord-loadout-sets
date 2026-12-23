@@ -9,15 +9,15 @@
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
 
-        <!--A padlock in the corner of each equipment slot. The first slot of each column starts at 175.-->
+        <!--A padlock in the lower left corner of each equipment slot, because other mods put buttons in the upper ones. The first slot of each column goes from 175 to 240.-->
         <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsVisible" DoNotAcceptEvents="true">
           <Children>
-            <Widget DataSource="{LeftSlots}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="!SidePanel.Width" MarginTop="179" DoNotAcceptEvents="true">
+            <Widget DataSource="{LeftSlots}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="24" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="!SidePanel.Width" MarginTop="212" DoNotAcceptEvents="true">
               <ItemTemplate>
                 <LoadoutSetsLock />
               </ItemTemplate>
             </Widget>
-            <Widget DataSource="{RightSlots}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="24" HorizontalAlignment="Right" VerticalAlignment="Top" MarginRight="!Locks.Right" MarginTop="179" DoNotAcceptEvents="true">
+            <Widget DataSource="{RightSlots}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="24" HorizontalAlignment="Right" VerticalAlignment="Top" MarginRight="!Locks.Right" MarginTop="212" DoNotAcceptEvents="true">
               <ItemTemplate>
                 <LoadoutSetsLock />
               </ItemTemplate>
